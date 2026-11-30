@@ -106,6 +106,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 22. La colonne Artefact (lien du commit)
 - 23. La colonne Résultat
 - 24. La case HS (heures supplémentaires)
+- 25. Supprimer une tâche
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -418,3 +419,13 @@ La colonne **HS** est une simple case à cocher. Cochée, elle marque la tâche 
 - Une tâche peut être en HS quel que soit son type : une permanence le samedi compte comme les autres.
 
 Le total HS n'est pas un total séparé : il est toujours inclus dans le total général, puis rappelé à part. Décocher la case retire immédiatement la ligne du total HS.
+
+### 25. Supprimer une tâche
+
+La croix rouge de la dernière colonne supprime la ligne immédiatement, sans confirmation. C'est volontaire : une ligne se recrée en dix secondes, contrairement à un projet ou une semaine.
+
+- La suppression et le rafraîchissement du tableau sont instantanés ; les totaux du jour, de la semaine et du projet sont recalculés.
+- La ligne disparaît de la base (`delete` sur `entries`), pas seulement de l'écran : aucun retour possible depuis l'interface.
+- La colonne d'action n'existe pas à l'impression ni dans le PDF : une feuille imprimée ne peut pas supprimer de données.
+
+Si une ligne doit être conservée mais ne compte plus, mieux vaut mettre sa durée à `0 min` et un commentaire explicatif : l'historique reste lisible, le total reste juste.
