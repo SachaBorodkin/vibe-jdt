@@ -104,6 +104,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 20. Le commentaire obligatoire au-delà de 45 minutes
 - 21. Saisir une durée
 - 22. La colonne Artefact (lien du commit)
+- 23. La colonne Résultat
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -393,3 +394,15 @@ Chaque tâche peut pointer vers sa preuve : l'URL d'un commit, d'une pull reques
 - Le lien n'est jamais visité automatiquement : aucun appel réseau n'est fait vers GitHub ou ailleurs.
 
 Dans les exports, l'artefact devient un lien cliquable : `[commit](https://…)` en Markdown, et un mot « commit » cliquable dans le PDF. C'est ce qui relie une ligne du journal au diff correspondant.
+
+### 23. La colonne Résultat
+
+Trois choix dans le menu **Résultat** :
+
+- **`—`** : pas encore de résultat (valeur par défaut, `outcome = null`).
+- **`Succès`** : la tâche a atteint son but. La cellule est colorée en vert.
+- **`Échec`** : tentative non aboutie. La cellule est colorée en rouge.
+
+Un échec documenté vaut mieux qu'une ligne effacée : il montre le travail réel et évite de refaire deux fois la même impasse. La base n'accepte que `success`, `failure` ou l'absence de valeur (contrainte `check`).
+
+Le résultat est purement déclaratif : il n'entre dans aucun total et ne modifie pas l'état (`[WIP]` / `[DONE]`). C'est une information de lecture, reprise telle quelle dans les exports — « Succès » / « Échec » en Markdown, mêmes mots dans le PDF.
