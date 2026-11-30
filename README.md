@@ -85,6 +85,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 1. Comment lire ce manuel
 - 2. Prérequis et installation locale
 - 3. Créer son compte et se connecter
+- 4. Le sélecteur de projet
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -120,3 +121,13 @@ Le premier écran demande une adresse e-mail et un mot de passe (6 caractères m
 Une fois connecté, chaque compte ne voit que ses propres données : les tables sont protégées par Row Level Security et filtrées sur `user_id`. Deux personnes sur la même instance Supabase ont donc deux journaux totalement séparés.
 
 Pour quitter, utilise **Déconnexion** en bas de la barre latérale. La session est conservée par Supabase dans le navigateur : on reste connecté après un rechargement, jusqu'à la déconnexion ou l'expiration du jeton.
+
+### 4. Le sélecteur de projet
+
+En haut de la barre latérale, le menu **Projet** liste tous tes projets avec, à droite de chaque nom, le temps total qui leur est consacré. C'est le seul endroit d'où l'on change de journal : le tableau de droite affiche toujours les données du projet sélectionné.
+
+- Le projet choisi est mémorisé dans le navigateur (`localStorage`, clé `jdt:lastProject`) : au rechargement, c'est celui-là qui s'ouvre.
+- Si ce projet a été supprimé entre-temps, l'app retombe sur le premier de la liste.
+- Un projet sans semaine affiche « Aucune semaine pour l'instant. » et un tableau vide : c'est normal, il faut d'abord créer un dossier.
+
+Le projet détermine aussi le nom des fichiers exportés et le titre du PDF : `jdt-<nom-du-projet>-….md` ou `.pdf`. Une faute de frappe dans le nom se retrouve donc dans les noms de fichiers.
