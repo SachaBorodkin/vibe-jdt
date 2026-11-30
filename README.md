@@ -94,6 +94,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 10. Numérotation et titre des semaines
 - 11. Naviguer entre les semaines
 - 12. Supprimer une semaine
+- 13. Le tableau des tâches : les colonnes
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -240,3 +241,22 @@ Le bouton **Supprimer** de l'en-tête de la semaine (à droite du titre) demande
 - Comme pour les projets, rien n'est supprimé côté GitHub : un fichier déjà commité reste dans le dépôt.
 
 Ce bouton est aussi masqué à l'impression : une impression ne peut pas déclencher de suppression.
+
+### 13. Le tableau des tâches : les colonnes
+
+Le tableau principal a dix colonnes, toutes éditables sur place (pas de formulaire d'édition séparé) :
+
+| # | Colonne | Contenu |
+|---|---|---|
+| 1 | **Date** | Jour de la tâche, au format `jj/mm/aaaa` |
+| 2 | **Tâche** | Ce qui a été fait (champ qui grandit avec le texte) |
+| 3 | **Type** | Documentation / Analyse / Absent / Test / Implémentation, ou un type libre |
+| 4 | **État** | `[WIP]` (en cours) ou `[DONE]` (terminé) |
+| 5 | **Commentaire** | Explication, obligatoire au-delà de 45 min |
+| 6 | **Durée** | Minutes travaillées (`45`, `1h30`, `1:15`) |
+| 7 | **Artefact (commit)** | Lien vers le commit, avec une flèche d'ouverture |
+| 8 | **Résultat** | `Succès`, `Échec` ou `—` |
+| 9 | **HS** | Case « heures supplémentaires » |
+| 10 | *(action)* | Croix de suppression, masquée à l'impression |
+
+Chaque modification est envoyée à Supabase **au moment où le champ perd le focus** (ou après Entrée) : il n'y a pas de bouton « Enregistrer ». La ligne d'ajout de total apparaît sous le dernier jour saisi, et les lignes vides de fin de semaine sont simplement absentes du tableau.
