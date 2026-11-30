@@ -124,6 +124,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 40. Résoudre les erreurs de commit
 - 41. Sécurité du jeton GitHub
 - 42. Le schéma de la base
+- 43. Exécuter les migrations dans le bon ordre
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -704,3 +705,20 @@ Cinq tables, toutes dans le schéma `public`, toutes protégées par Row Level S
 **`github_tokens`** — `user_id` en clé primaire (une ligne par compte), `token`, `updated_at`.
 
 Trois index accélèrent les lectures par parent (`weeks_project_idx`, `entries_week_idx`, `events_week_idx`). Les suppressions en cascade font qu'un projet supprimé ne laisse aucune ligne orpheline, et la politique RLS `for all using (auth.uid() = user_id) with check (…)` interdit de lire ou d'écrire les données d'un autre compte.
+
+### 43. Exécuter les migrations dans le bon ordre
+
+Tout se passe dans Supabase → **SQL Editor** → coller le fichier → *Run*.
+
+| Situation | Fichier à exécuter |
+|---|---|
+| Installation neuve | `supabase/schema.sql` (tout d'un coup) |
+| Base créée avant les projets | `supabase/migration_projects.sql` |
+| Base sans la « Type » des tâches | `supabase/migration_entry_kind.sql` |
+| Base sans le support GitHub | `supabase/migration_github.sql` |
+
+Ordre conseillé sur une base ancienne : `migration_projects.sql`, puis `migration_entry_kind.sql`, puis `migration_github.sql`. Chaque migration est écrite pour être **rejouable** (`if not exists`, `add column if not exists`) : la relancer ne casse rien.
+
+Après une migration, **recharge la page** : l'app garde en mémoire la liste des colonnes au chargement. Si une migration manque, l'app le dit explicitement dans le message d'erreur et nomme le fichier à exécuter.
+
+Les semaines qui n'auraient pas de projet (bases très anciennes) sont rattachées automatiquement à un projet « Mon projet » au premier chargement.
