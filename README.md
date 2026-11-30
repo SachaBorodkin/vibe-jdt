@@ -95,6 +95,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 11. Naviguer entre les semaines
 - 12. Supprimer une semaine
 - 13. Le tableau des tâches : les colonnes
+- 14. Ajouter une tâche
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -260,3 +261,19 @@ Le tableau principal a dix colonnes, toutes éditables sur place (pas de formula
 | 10 | *(action)* | Croix de suppression, masquée à l'impression |
 
 Chaque modification est envoyée à Supabase **au moment où le champ perd le focus** (ou après Entrée) : il n'y a pas de bouton « Enregistrer ». La ligne d'ajout de total apparaît sous le dernier jour saisi, et les lignes vides de fin de semaine sont simplement absentes du tableau.
+
+### 14. Ajouter une tâche
+
+Le bouton **+ Ajouter une tâche**, sous le tableau, crée une ligne vide et la place à la bonne date.
+
+La ligne créée contient des valeurs par défaut :
+
+- **Date** : voir le chapitre suivant (souvent aujourd'hui) ;
+- **Tâche** : vide, à remplir ;
+- **Type** : `Implémentation` ;
+- **État** : `[WIP]` — une tâche commence toujours en cours ;
+- **Durée** : `0 min` ; **Résultat** : `—` ; **HS** : décochée.
+
+Il n'y a pas de brouillon : la ligne existe en base dès le clic. Si elle a été créée par erreur, supprime-la avec la croix de la dernière colonne — c'est aussi simple que de la remplir.
+
+On peut ajouter autant de lignes que nécessaire sur la même journée : elles sont ordonnées par date, puis par ordre de création. Le total du jour se met à jour après chaque modification de durée.
