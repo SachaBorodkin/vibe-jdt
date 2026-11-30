@@ -103,6 +103,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 19. La colonne État : [WIP] et [DONE]
 - 20. Le commentaire obligatoire au-delà de 45 minutes
 - 21. Saisir une durée
+- 22. La colonne Artefact (lien du commit)
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -381,3 +382,14 @@ Le champ **Durée** accepte plusieurs écritures, converties en minutes :
 Après validation, le champ réaffiche toujours la forme normalisée `X min`. Une saisie incompréhensible (`abc`, `1h3x`) est annulée et l'ancienne valeur revient : la durée n'est jamais corrompue.
 
 La colonne affiche les **minutes brutes**, pas des heures : c'est le total du jour qui propose les deux lectures (`190 min (3h10)`). Une durée vide vaut `0 min`, et la base refuse toute valeur négative (`check (minutes >= 0)`).
+
+### 22. La colonne Artefact (lien du commit)
+
+Chaque tâche peut pointer vers sa preuve : l'URL d'un commit, d'une pull request ou d'une page publiée. Le champ s'intitule **Lien du commit** et accepte n'importe quelle adresse `http://` ou `https://`.
+
+- Tant que l'adresse ne commence pas par `http`, aucune flèche n'apparaît : on peut coller un texte en cours de rédaction sans casser l'affichage.
+- Une adresse valide affiche une flèche qui ouvre le lien dans un nouvel onglet (`rel="noopener"`).
+- Un champ vidé enregistre `null` : la cellule redevient neutre.
+- Le lien n'est jamais visité automatiquement : aucun appel réseau n'est fait vers GitHub ou ailleurs.
+
+Dans les exports, l'artefact devient un lien cliquable : `[commit](https://…)` en Markdown, et un mot « commit » cliquable dans le PDF. C'est ce qui relie une ligne du journal au diff correspondant.
