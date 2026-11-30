@@ -118,6 +118,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 34. Imprimer la page du navigateur
 - 35. Commit JDT sur GitHub : le principe
 - 36. Configurer le dépôt et la branche
+- 37. Créer et coller le jeton GitHub
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -606,3 +607,20 @@ Ouvre **Dépôt GitHub** en bas de la barre latérale. Le panneau contient trois
 **Branche** vaut `main` par défaut. Si tu laisses le champ vide, `main` est utilisé. Une faute de frappe dans le nom de branche donne une erreur 404 au moment du commit, pas à l'enregistrement — vérifie l'orthographe exacte (sensible à la casse).
 
 Le dépôt et la branche sont enregistrés **par projet** (`projects.github_repo`, `projects.github_branch`) : deux projets peuvent viser deux dépôts différents. Un dépôt vide fonctionne : le premier commit crée le fichier.
+
+### 37. Créer et coller le jeton GitHub
+
+Le jeton se crée une fois, sur GitHub, puis se colle dans le champ **Jeton GitHub** du panneau (bouton **Enregistrer**).
+
+Procédure conseillée, en **jeton fine-grained** :
+
+1. [github.com/settings/personal-access-tokens/new](https://github.com/settings/personal-access-tokens/new) → *Generate new token*.
+2. **Resource owner** : ton compte, ou l'organisation propriétaire du dépôt.
+3. **Repository access** → *Only select repositories* → le dépôt visé uniquement.
+4. **Permissions → Repository permissions → Contents : Read and write**. Tout le reste en « No access » (*Metadata* passe seul en lecture).
+5. **Expiration** : 90 jours par exemple, à renouveler dans le panneau une fois expiré.
+6. *Generate token*, copie le `github_pat_…` (affiché une seule fois) et colle-le.
+
+Un jeton classique fonctionne aussi : [github.com/settings/tokens/new](https://github.com/settings/tokens/new) avec le seul scope `repo` (`ghp_…`). Les scopes `admin`, `delete_repo` ou `workflow` sont inutiles ici.
+
+Le jeton n'a pas besoin d'être ressaisi pour chaque projet : il est enregistré une seule fois par compte (voir le chapitre suivant).
