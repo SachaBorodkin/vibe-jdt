@@ -95,3 +95,41 @@ export async function commitFile({ token, repo, branch = 'main', path, content, 
 
   return { path: data?.content?.path || path, commitUrl: data?.commit?.html_url || '' }
 }
+
+/**
+ * Liste les commits d'une branche sur une période (import des artefacts du journal).
+ * @param {{token: string, repo: string, branch?: string, since?: string, until?: string, perPage?: number}} opts
+ * @returns {Promise<{sha: string, short: string, message: string, date: string, author: string, url: string}[]>}
+ */
+export async function listCommits({ token, repo, branch = 'main', since, until, perPage = 100 }) {
+  const target = parseRepo(repo)
+  if (!target) {
+    throw new Error("Dépôt invalide : utilise le format « propriétaire/dépôt » (ex. SachaBorodkin/vibe-jdt).")
+  }
+  if (!String(token || '').trim()) throw new Error('Jeton GitHub manquant.')
+
+  const params = new URLSearchParams({ sha: branch, per_page: String(perPage) })
+  if (since) params.set('since', since)
+  if (until) params.set('until', until)
+
+  const { res, data } = await gh(`/repos/${target.owner}/${target.repo}/commits?${params}`, String(token).trim())
+  if (!res.ok) {
+    if (res.status === 404) {
+      throw new Error(
+        `Dépôt ou branche introuvable (404) : vérifie « ${target.owner}/${target.repo} » et la branche « ${branch} ».`,
+      )
+    }
+    if (res.status === 409) throw new Error('Dépôt vide : aucun commit à importer.')
+    throw statusError(res, data, 'lecture des commits')
+  }
+
+  const list = Array.isArray(data) ? data : []
+  return list.map((c) => ({
+    sha: c.sha,
+    short: String(c.sha || '').slice(0, 7),
+    message: String(c.commit?.message || '').split('\n')[0].trim(),
+    date: c.commit?.committer?.date || c.commit?.author?.date || '',
+    author: c.commit?.author?.name || c.author?.login || '',
+    url: c.html_url || '',
+  }))
+}

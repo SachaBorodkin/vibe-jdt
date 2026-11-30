@@ -9,6 +9,7 @@ App Vue 3 + Vite + Supabase pour tenir un journal de travail organisé par semai
    - Si tu utilisais déjà la version sans projets, exécute à la place `supabase/migration_projects.sql` : tes semaines existantes sont rattachées à un projet « Mon projet ».
    - Si tu veux committer le journal sur GitHub, exécute aussi `supabase/migration_github.sql` (colonnes `github_repo` / `github_branch` et table `github_tokens`).
    - Si ta base existe déjà, exécute aussi `supabase/migration_entry_kind.sql` (colonne « Type » des tâches).
+   - Pour les jours fériés et la période du projet, exécute aussi `supabase/migration_holidays.sql` (colonnes `start_date` / `end_date` et table `holidays`).
 3. Dans **Authentication > Providers**, laisse Email activé (désactive « Confirm email » si tu veux te connecter directement après inscription).
 4. Copie `.env.example` en `.env` et renseigne l'URL et la clé `anon` (Project Settings > API).
 5. Lance :

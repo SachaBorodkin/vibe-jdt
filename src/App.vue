@@ -1,15 +1,25 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { configured, supabase } from './supabaseClient'
 import { useJournal } from './composables/useJournal'
 import AuthForm from './components/AuthForm.vue'
 import WeekView from './components/WeekView.vue'
 import GitHubPanel from './components/GitHubPanel.vue'
 import Icon from './components/Icon.vue'
+import DateField from './components/DateField.vue'
+import HolidaysPanel from './components/HolidaysPanel.vue'
 import { buildMarkdown, fmtDate, fmtMin, mondayOf, slugify, sumEntries, toISO, weekNumbers, weekTitle } from './lib/format'
 import { parseRepo } from './lib/github'
 import { commitJdt, readStoredToken } from './lib/jdtCommit'
 import { downloadPdf } from './lib/pdf'
+import CheckPanel from './components/CheckPanel.vue'
+import SearchPanel from './components/SearchPanel.vue'
+import StatsView from './components/StatsView.vue'
+import CommitImport from './components/CommitImport.vue'
+import ToastHost from './components/ToastHost.vue'
+import { auditWeeks, countIssues } from './lib/checks'
+import { flashDay, flashEntry } from './lib/highlight'
+import { useToast } from './composables/useToast'
 
 const j = useJournal()
 const session = ref(null)
@@ -23,6 +33,9 @@ const commitBusy = ref(false)
 const commitMsg = ref('')
 const commitErr = ref('')
 const commitUrl = ref('')
+const view = ref('week')
+const modal = ref('')
+const { notify } = useToast()
 
 onMounted(async () => {
   if (!configured) {
@@ -66,6 +79,41 @@ const slug = computed(() => slugify(projectName.value))
 const githubReady = computed(
   () => Boolean(parseRepo(j.project.value?.github_repo) && (j.githubToken.value || readStoredToken()).trim()),
 )
+
+/* Contrôle de conformité : bloque l'export commité tant que des points essentiels manquent. */
+const auditOptions = computed(() => ({
+  holidays: j.holidays.value.map((h) => h.date),
+  start: j.project.value?.start_date || '',
+  end: j.project.value?.end_date || '',
+}))
+const projectIssues = computed(() => auditWeeks(j.weeks.value, j.entries.value, auditOptions.value))
+const blocking = computed(() => countIssues(projectIssues.value).blocking)
+
+/** Ouvre une semaine et met la ligne visée en évidence (recherche, vérification). */
+async function goto(target) {
+  if (target?.weekId) selectedId.value = target.weekId
+  view.value = 'week'
+  modal.value = ''
+  await nextTick()
+  const run = () => (target?.entryId ? flashEntry(target.entryId) : flashDay(target?.date))
+  if (!run()) setTimeout(() => run(), 80)
+}
+
+function onImported(n) {
+  modal.value = ''
+  notify(`${n} tâche(s) importée(s) depuis GitHub.`)
+}
+
+/** Période travaillée du projet : les jours hors de ces bornes ne sont pas exigés. */
+function setPeriod(key, iso) {
+  const p = j.project.value
+  if (p) j.updateProject(p.id, { [key]: iso || null })
+}
+
+function clearPeriod() {
+  const p = j.project.value
+  if (p) j.updateProject(p.id, { start_date: null, end_date: null })
+}
 
 async function commitJournal() {
   const p = j.project.value
@@ -200,6 +248,22 @@ JDT_SUPABASE_ANON_KEY=…</pre>
         <button v-else class="ghost" @click="addingProject = true">+ Nouveau projet</button>
       </div>
 
+      <details v-if="j.project.value" class="period">
+        <summary>Période du projet</summary>
+        <label>
+          Début
+          <DateField :model-value="j.project.value.start_date || ''" @update:model-value="setPeriod('start_date', $event)" />
+        </label>
+        <label>
+          Fin
+          <DateField :model-value="j.project.value.end_date || ''" @update:model-value="setPeriod('end_date', $event)" />
+        </label>
+        <p class="muted small">Les jours hors de cette période ne sont pas comptés comme manquants.</p>
+        <button v-if="j.project.value.start_date || j.project.value.end_date" class="ghost" @click="clearPeriod">
+          Effacer la période
+        </button>
+      </details>
+
       <form v-if="j.project.value" class="new-week" @submit.prevent="createWeek">
         <label>Nouvelle semaine<input v-model="newDate" type="date" required /></label>
         <input v-model="newLabel" placeholder="Titre (optionnel)" />
@@ -225,10 +289,26 @@ JDT_SUPABASE_ANON_KEY=…</pre>
         <button @click="exportMarkdown">Exporter (Markdown)</button>
         <button :disabled="!selectedWeek" @click="exportPdf(false)">Télécharger PDF (semaine)</button>
         <button :disabled="!j.weeks.value.length" @click="exportPdf(true)">Télécharger PDF (tout le projet)</button>
+
+        <div class="tools">
+          <button class="ghost" @click="modal = 'search'">Rechercher</button>
+          <button class="ghost" @click="modal = 'check'">
+            Vérifier
+            <span v-if="blocking" class="badge">{{ blocking }}</span>
+          </button>
+          <button class="ghost" @click="modal = 'holidays'">Jours fériés</button>
+          <button v-if="githubReady" class="ghost" :disabled="!selectedWeek" @click="modal = 'import'">
+            Importer les commits
+          </button>
+        </div>
+
         <template v-if="githubReady">
-          <button class="primary" :disabled="commitBusy" @click="commitJournal">
+          <button class="primary" :disabled="commitBusy || blocking" @click="commitJournal">
             {{ commitBusy ? 'Commit en cours…' : 'Commit JDT dans le repo sous doc/' }}
           </button>
+          <p v-if="blocking && !commitErr" class="warn-text small">
+            {{ blocking }} point(s) bloquant(s) : vérifie le journal avant de commiter.
+          </p>
           <p v-if="commitErr" class="error small">{{ commitErr }}</p>
           <p v-if="commitMsg" class="ok small">
             {{ commitMsg }}
@@ -244,9 +324,20 @@ JDT_SUPABASE_ANON_KEY=…</pre>
       <p v-if="j.error.value" class="error banner">{{ j.error.value }}</p>
       <p v-if="j.loading.value" class="muted">Chargement…</p>
       <h1 v-if="j.project.value" class="project-title">{{ projectName }}</h1>
-      <WeekView v-if="selectedWeek" :key="selectedWeek.id" :week="selectedWeek" />
+      <div v-if="j.project.value && !j.loading.value" class="main-tabs no-print">
+        <button :class="{ active: view === 'week' }" @click="view = 'week'">Semaine</button>
+        <button :class="{ active: view === 'stats' }" @click="view = 'stats'">Statistiques</button>
+      </div>
+      <StatsView v-if="view === 'stats' && j.project.value" />
+      <WeekView v-else-if="selectedWeek" :key="selectedWeek.id" :week="selectedWeek" />
       <div v-else-if="!j.loading.value && !j.project.value" class="center-msg muted">Crée ton premier projet pour commencer.</div>
       <div v-else-if="!j.loading.value" class="center-msg muted">Crée ou sélectionne une semaine.</div>
     </main>
+
+    <CheckPanel v-if="modal === 'check'" :week-id="selectedWeek?.id || ''" @close="modal = ''" @goto="goto" />
+    <HolidaysPanel v-if="modal === 'holidays'" @close="modal = ''" />
+    <SearchPanel v-if="modal === 'search'" @close="modal = ''" @goto="goto" />
+    <CommitImport v-if="modal === 'import' && selectedWeek" :week="selectedWeek" @close="modal = ''" @done="onImported" />
+    <ToastHost />
   </div>
 </template>

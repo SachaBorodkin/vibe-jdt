@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useJournal } from '../composables/useJournal'
 import { parseRepo } from '../lib/github'
 import { commitJdt, jdtPath, readStoredToken, writeStoredToken } from '../lib/jdtCommit'
+import { auditWeeks, countIssues } from '../lib/checks'
 
 const j = useJournal()
 const project = j.project
@@ -38,6 +39,18 @@ watch(
 const projectName = computed(() => project.value?.name || 'Journal de travail')
 const filePath = computed(() => jdtPath(projectName.value))
 const ready = computed(() => Boolean(parseRepo(repo.value) && token.value.trim()))
+
+// Mêmes règles que la barre latérale : on ne commite pas un journal non conforme.
+const blocking = computed(
+  () =>
+    countIssues(
+      auditWeeks(j.weeks.value, j.entries.value, {
+        holidays: j.holidays.value.map((h) => h.date),
+        start: j.project.value?.start_date || '',
+        end: j.project.value?.end_date || '',
+      }),
+    ).blocking,
+)
 
 async function save() {
   msg.value = ''
@@ -163,9 +176,12 @@ async function commit() {
     </form>
 
     <p class="muted small">Fichier : <code>{{ filePath }}</code></p>
-    <button class="primary" :disabled="busy || !ready" @click="commit">
+    <button class="primary" :disabled="busy || !ready || blocking" @click="commit">
       {{ busy ? 'Commit en cours…' : 'Commit JDT dans le repo sous doc/' }}
     </button>
+    <p v-if="blocking" class="warn small">
+      {{ blocking }} point(s) bloquant(s) : ouvre « Vérifier » dans la barre latérale avant de commiter.
+    </p>
 
     <p v-if="err" class="error small">{{ err }}</p>
     <p v-if="msg" class="ok small">

@@ -24,6 +24,12 @@ const weekEvents = computed(() =>
     .sort((a, b) => a.date.localeCompare(b.date) || a.created_at.localeCompare(b.created_at)),
 )
 
+const weekHolidays = computed(() => {
+  const start = props.week.start_date
+  const end = toISO(new Date(parseISO(start).getTime() + 6 * 86400000))
+  return j.holidays.value.filter((h) => h.date >= start && h.date <= end)
+})
+
 const weekSum = computed(() => sumEntries(weekEntries.value))
 const projectSum = computed(() => sumEntries(j.entries.value))
 
@@ -129,6 +135,10 @@ const validUrl = (u) => /^https?:\/\//i.test(u || '')
       <div>
         <h2>{{ weekTitle(week, number) }}</h2>
         <p class="muted small">Semaine du {{ fmtDate(week.start_date) }}</p>
+        <p v-if="weekHolidays.length" class="holiday-line small">
+          <Icon name="calendar" size="13" />
+          {{ weekHolidays.map((h) => (h.label ? `${fmtDay(h.date)} (${h.label})` : fmtDay(h.date))).join(' · ') }}
+        </p>
       </div>
       <div class="no-print head-actions">
         <button class="ghost" @click="renameWeek">Renommer</button>
@@ -160,7 +170,7 @@ const validUrl = (u) => /^https?:\/\//i.test(u || '')
         <tbody>
           <tr v-if="!rows.length"><td colspan="10" class="empty">Aucune tâche. Ajoutes-en une pour commencer.</td></tr>
           <template v-for="r in rows" :key="r.key">
-            <tr v-if="r.type === 'entry'" :class="{ wip: r.e.status === 'wip' }">
+            <tr v-if="r.type === 'entry'" :data-entry="r.e.id" :class="{ wip: r.e.status === 'wip' }">
               <td class="c-date">
                 <DateField :model-value="r.e.date" @update:model-value="j.updateEntry(r.e.id, { date: $event })" />
               </td>
@@ -233,7 +243,7 @@ const validUrl = (u) => /^https?:\/\//i.test(u || '')
               </td>
             </tr>
 
-            <tr v-else class="total-row day">
+            <tr v-else class="total-row day" :data-day="r.date">
               <td colspan="5" class="right">Total {{ fmtDay(r.date) }}</td>
               <td>{{ fmtTotal(r.total) }}</td>
               <td colspan="4" class="left">{{ r.overtime ? `dont ${fmtMin(r.overtime)} d'heures supplémentaires` : '' }}</td>
