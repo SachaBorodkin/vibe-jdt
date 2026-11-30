@@ -126,6 +126,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 42. Le schéma de la base
 - 43. Exécuter les migrations dans le bon ordre
 - 44. Déployer sur Vercel
+- 45. Dépannage et questions fréquentes
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -734,3 +735,25 @@ Le build est un projet Vite classique : `npm run build` produit `dist/`, servi t
 4. Dans Supabase → *Authentication → URL Configuration*, ajoute l'URL de production (et l'URL de preview) : sans cela, la confirmation d'e-mail renvoie vers `localhost`.
 
 Le préfixe `JDT_` est imposé par `envPrefix` dans `vite.config.js` : une variable nommée `VITE_SUPABASE_URL` ne serait pas lue. N'expose jamais la clé `service_role` : seule la clé `anon` doit être dans le navigateur.
+
+### 45. Dépannage et questions fréquentes
+
+**« Configuration requise » au lieu de l'écran de connexion.** Le `.env` est absent, mal nommé ou le serveur n'a pas été redémarré. Vérifie `JDT_SUPABASE_URL` et `JDT_SUPABASE_ANON_KEY`, puis relance `npm run dev`.
+
+**La page reste sur « Chargement… ».** La session Supabase est en cours de lecture, ou l'URL Supabase est injoignable. Regarde la console du navigateur : une erreur réseau indique un projet Supabase en pause (les projets gratuits se mettent en pause après inactivité).
+
+**Mes données ne sont pas enregistrées.** Chaque champ s'enregistre quand il perd le focus : clique ailleurs (ou Tab) avant de fermer l'onglet. Le message d'erreur rouge en haut du tableau indique la cause exacte.
+
+**« relation … does not exist » / « column … does not exist ».** Migration non exécutée : le message nomme le fichier `supabase/migration_….sql` à passer dans le SQL Editor, puis recharge la page.
+
+**Je vois les données d'un autre projet.** Le sélecteur **Projet** de la barre latérale commande tout l'écran ; vérifie le nom affiché dans le menu et dans le titre de la page.
+
+**Les numéros de semaine ont changé.** La numérotation suit la chronologie : ajouter ou supprimer une semaine renumérote les suivantes.
+
+**Le bouton de commit n'apparaît pas.** Il faut un dépôt valide **et** un jeton enregistrés pour le projet courant ; ouvre **Dépôt GitHub** pour compléter.
+
+**Où sont mes données ?** Dans ton projet Supabase (tables `projects`, `weeks`, `entries`, `events`, `github_tokens`). L'export Markdown et le PDF sont les deux sauvegardes locales ; les commits GitHub conservent l'historique du journal.
+
+**Puis-je utiliser l'app sur plusieurs appareils ?** Oui : la même adresse et le même compte donnent les mêmes données, car tout est en base. Le dernier projet ouvert, lui, est mémorisé par navigateur.
+
+**Est-ce que ça marche sur mobile ?** L'affichage est utilisable, mais le tableau de dix colonnes est prévu pour un écran large : le défilement horizontal est nécessaire en dessous de 1300 px.
