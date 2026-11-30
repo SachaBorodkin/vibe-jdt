@@ -117,6 +117,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 33. Ce que contient le PDF
 - 34. Imprimer la page du navigateur
 - 35. Commit JDT sur GitHub : le principe
+- 36. Configurer le dépôt et la branche
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -591,3 +592,17 @@ docs(doc): Rédaction du JDT (fichier généré à partir de https://vibe-jdt.ve
 ```
 
 Techniquement, l'app appelle l'API REST GitHub **Contents** : elle lit le `sha` du fichier existant, puis l'envoie en `PUT` avec le contenu encodé en base64 (UTF-8, donc les accents sont conservés). Il n'y a ni `git clone`, ni serveur intermédiaire : tout part du navigateur, avec ton jeton.
+
+### 36. Configurer le dépôt et la branche
+
+Ouvre **Dépôt GitHub** en bas de la barre latérale. Le panneau contient trois champs et un bouton **Enregistrer**.
+
+**Dépôt** accepte trois écritures, toutes ramenées au format `propriétaire/dépôt` :
+
+- `SachaBorodkin/vibe-jdt`
+- `https://github.com/SachaBorodkin/vibe-jdt`
+- `https://github.com/SachaBorodkin/vibe-jdt.git`
+
+**Branche** vaut `main` par défaut. Si tu laisses le champ vide, `main` est utilisé. Une faute de frappe dans le nom de branche donne une erreur 404 au moment du commit, pas à l'enregistrement — vérifie l'orthographe exacte (sensible à la casse).
+
+Le dépôt et la branche sont enregistrés **par projet** (`projects.github_repo`, `projects.github_branch`) : deux projets peuvent viser deux dépôts différents. Un dépôt vide fonctionne : le premier commit crée le fichier.
