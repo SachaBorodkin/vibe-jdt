@@ -107,6 +107,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 23. La colonne Résultat
 - 24. La case HS (heures supplémentaires)
 - 25. Supprimer une tâche
+- 26. Le tableau des événements
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -429,3 +430,19 @@ La croix rouge de la dernière colonne supprime la ligne immédiatement, sans co
 - La colonne d'action n'existe pas à l'impression ni dans le PDF : une feuille imprimée ne peut pas supprimer de données.
 
 Si une ligne doit être conservée mais ne compte plus, mieux vaut mettre sa durée à `0 min` et un commentaire explicatif : l'historique reste lisible, le total reste juste.
+
+### 26. Le tableau des événements
+
+Sous le tableau des tâches, un second tableau, **Événements impactant le temps de travail**, note ce qui n'est pas une tâche : activités ETML planifiées, absences, imprévus. Sa raison d'être est de justifier les heures qui manquent dans la semaine.
+
+Cinq colonnes :
+
+| Colonne | Contenu |
+|---|---|
+| **Date** | Jour de l'événement, au format `jj/mm/aaaa` |
+| **Type** | Activité ETML, Absence, Imprévu, Autre |
+| **Description** | Texte libre qui grandit avec le contenu |
+| **Temps perdu** | Minutes non travaillées, mêmes formats que la durée (`1h30`) |
+| ***(action)*** | Croix de suppression |
+
+Le bouton **+ Ajouter un événement** crée une ligne datée comme une tâche (aujourd'hui dans la semaine en cours). Un événement ne compte **jamais** dans les totaux de travail : il explique le temps perdu, il ne l'ajoute pas.
