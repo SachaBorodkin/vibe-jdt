@@ -99,6 +99,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 15. Choisir la date d'une tâche
 - 16. Écrire la tâche
 - 17. La colonne Type : les cinq types
+- 18. Un type personnalisé (« Autre… »)
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -325,3 +326,15 @@ Le menu **Type** propose les cinq catégories attendues dans le journal :
 La couleur est portée par la cellule (classe CSS `t-doc`, `t-analyse`, `t-absent`, `t-test`, `t-impl`) et reprise dans le PDF avec des teintes équivalentes. Elle sert uniquement à la lecture : le type n'entre dans aucun total.
 
 Un nouveau type choisi en cours de saisie ne change pas les autres lignes : la valeur est stockée ligne par ligne. Toute ligne créée sans choix démarre en `Implémentation`, la valeur par défaut du schéma.
+
+### 18. Un type personnalisé (« Autre… »)
+
+Le menu Type contient une dernière entrée, **Autre…**. Elle affiche un second champ, sous le menu, où saisir le libellé voulu (« Réunion », « Veille », « Support », …).
+
+- La valeur enregistrée est exactement le texte saisi (`entries.kind`).
+- La couleur de fond est alors calculée à partir du texte : deux libellés différents obtiennent des teintes différentes, le **même** libellé garde toujours la même couleur, projet après projet.
+- Un libellé vide est accepté en base (chaîne vide) : tant que le champ reste vide, la cellule n'a pas de couleur propre.
+- Les libellés saisis prennent la couleur du type connu le plus proche s'ils commencent pareil : `doc` → bleu, `ana` → violet, `abs` → gris, `test` → turquoise, `impl` → vert. « Doc API » est donc bleu sans configuration.
+- Pour revenir à un type prédéfini, rouvre le menu et choisis-le : le champ libre disparaît et le type redevient standard.
+
+Le type personnalisé suit la ligne dans les exports Markdown et PDF.
