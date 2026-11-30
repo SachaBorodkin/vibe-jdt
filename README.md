@@ -119,6 +119,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 35. Commit JDT sur GitHub : le principe
 - 36. Configurer le dépôt et la branche
 - 37. Créer et coller le jeton GitHub
+- 38. Le jeton n'est saisi qu'une seule fois
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -624,3 +625,17 @@ Procédure conseillée, en **jeton fine-grained** :
 Un jeton classique fonctionne aussi : [github.com/settings/tokens/new](https://github.com/settings/tokens/new) avec le seul scope `repo` (`ghp_…`). Les scopes `admin`, `delete_repo` ou `workflow` sont inutiles ici.
 
 Le jeton n'a pas besoin d'être ressaisi pour chaque projet : il est enregistré une seule fois par compte (voir le chapitre suivant).
+
+### 38. Le jeton n'est saisi qu'une seule fois
+
+Le jeton est un réglage **de compte**, pas de projet. Deux mécanismes le conservent :
+
+1. **En base** — table `github_tokens`, une seule ligne par utilisateur (`user_id` en clé primaire). L'enregistrement fait un `upsert` : un nouveau jeton remplace l'ancien, il n'y a jamais de doublons. Le champ du panneau est pré-rempli au chargement, pour tous les projets.
+2. **Dans le navigateur** — `localStorage`, clé `jdt:githubToken`. Cette copie sert de secours quand la migration `migration_github.sql` n'a pas encore été exécutée : le commit fonctionne quand même, mais seulement sur ce navigateur.
+
+Conséquences pratiques :
+
+- Créer un deuxième projet ne demande pas de recoller le jeton.
+- Changer de navigateur redemande le jeton une fois, sauf si la table existe (il est alors relu depuis Supabase).
+- Vider les données du site efface la copie locale ; le jeton revient à la prochaine connexion s'il est en base.
+- Un token expiré doit être remplacé dans le panneau : c'est le même champ, il suffit de le sélectionner, coller le nouveau et cliquer **Enregistrer**.
