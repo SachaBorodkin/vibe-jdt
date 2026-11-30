@@ -76,3 +76,21 @@ Le dépôt et la branche sont enregistrés sur le projet ; le jeton est enregist
 ## Variables d'environnement / Vercel
 
 Les variables s'appellent `JDT_SUPABASE_URL` et `JDT_SUPABASE_ANON_KEY` (préfixe réglé par `envPrefix` dans `vite.config.js`). Sur Vercel : Project Settings > Environment Variables, ajoute ces deux variables puis redéploie. N'utilise jamais la clé `service_role` côté front.
+
+## Manuel d'utilisation
+
+Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit GitHub. Chaque chapitre est court (une notion ou une procédure) ; lis-les dans l'ordre la première fois, puis sers-toi de la table des matières.
+
+<!-- toc -->
+- 1. Comment lire ce manuel
+<!-- /toc -->
+
+### 1. Comment lire ce manuel
+
+Le manuel suit l'ordre réel d'utilisation : on crée d'abord un projet, puis une semaine, puis on remplit les tâches, puis on exporte ou on commite.
+
+- **Barre latérale** (à gauche) : projets, semaines, exports et réglages GitHub.
+- **Zone principale** (à droite) : le tableau de la semaine sélectionnée.
+- **Les boutons en pointillés ou discrets** (Renommer, Supprimer, + Ajouter) modifient des données : rien n'est automatique, tout est enregistré dans Supabase au moment du changement.
+
+Deux conventions de vocabulaire sont utilisées partout : une **semaine** est un « dossier » (une ligne de la barre latérale), une **tâche** est une ligne du tableau principal. Les **événements** sont les activités qui font perdre du temps sans être des tâches.
