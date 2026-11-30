@@ -83,6 +83,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 
 <!-- toc -->
 - 1. Comment lire ce manuel
+- 2. Prérequis et installation locale
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -94,3 +95,16 @@ Le manuel suit l'ordre réel d'utilisation : on crée d'abord un projet, puis un
 - **Les boutons en pointillés ou discrets** (Renommer, Supprimer, + Ajouter) modifient des données : rien n'est automatique, tout est enregistré dans Supabase au moment du changement.
 
 Deux conventions de vocabulaire sont utilisées partout : une **semaine** est un « dossier » (une ligne de la barre latérale), une **tâche** est une ligne du tableau principal. Les **événements** sont les activités qui font perdre du temps sans être des tâches.
+
+### 2. Prérequis et installation locale
+
+Avant de lancer l'app, il faut trois choses : **Node.js 18 ou plus**, un **projet Supabase** et un fichier **`.env`** à la racine.
+
+1. `npm install` installe Vue, Vite et le client Supabase (rien d'autre, l'app n'a pas d'autre dépendance).
+2. Copie `.env.example` en `.env`.
+3. Renseigne `JDT_SUPABASE_URL` et `JDT_SUPABASE_ANON_KEY` (Supabase → *Project Settings → API*).
+4. Lance `npm run dev` et ouvre l'adresse affichée (par défaut `http://localhost:5173`).
+
+Si ces deux variables manquent, l'app n'affiche pas d'erreur technique mais un écran **« Configuration requise »** avec le rappel des deux lignes à créer : c'est le signe que le `.env` est absent, mal nommé ou lu avant redémarrage du serveur.
+
+Après toute modification du `.env`, il faut **redémarrer `npm run dev`** : Vite ne relit pas ce fichier à chaud.
