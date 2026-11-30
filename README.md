@@ -113,6 +113,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 29. Les totaux par jour
 - 30. Les totaux de semaine et de projet
 - 31. Exporter en Markdown
+- 32. Télécharger un PDF
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -532,3 +533,14 @@ Structure du fichier :
 ```
 
 Points à connaître : les semaines sont triées chronologiquement, les jours sans entrée sont omis, les tubes `|` d'un libellé sont échappés (`\|`) et les retours à la ligne remplacés par des espaces pour ne pas casser les tableaux.
+
+### 32. Télécharger un PDF
+
+Deux boutons, générés par l'app (pas par l'imprimante du navigateur) :
+
+- **Télécharger PDF (semaine)** — seulement la semaine ouverte. Fichier `jdt-<projet>-semaine-<date>.pdf`. Le bouton est désactivé si aucune semaine n'est sélectionnée.
+- **Télécharger PDF (tout le projet)** — toutes les semaines, dans l'ordre chronologique. Fichier `jdt-<projet>-<date>.pdf`.
+
+Le document est en **A4 paysage**, avec une marge de 14 mm. Chaque semaine a son en-tête, son tableau de tâches et, s'il y en a, son tableau d'événements ; les sauts de page se font proprement entre les semaines (une semaine ne commence jamais en bas de page).
+
+Les deux boutons produisent un vrai fichier PDF, indépendant du navigateur : même résultat sur Chrome, Firefox ou Safari, contrairement à « Imprimer → Enregistrer en PDF » qui applique les réglages de la machine.
