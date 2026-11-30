@@ -86,6 +86,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 2. Prérequis et installation locale
 - 3. Créer son compte et se connecter
 - 4. Le sélecteur de projet
+- 5. Créer un projet
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -131,3 +132,19 @@ En haut de la barre latérale, le menu **Projet** liste tous tes projets avec, �
 - Un projet sans semaine affiche « Aucune semaine pour l'instant. » et un tableau vide : c'est normal, il faut d'abord créer un dossier.
 
 Le projet détermine aussi le nom des fichiers exportés et le titre du PDF : `jdt-<nom-du-projet>-….md` ou `.pdf`. Une faute de frappe dans le nom se retrouve donc dans les noms de fichiers.
+
+### 5. Créer un projet
+
+Deux situations :
+
+1. **Aucun projet** : le formulaire de création est déjà affiché sous le menu Projet — saisis un nom et valide avec **OK**. Le premier projet devient immédiatement le projet courant.
+2. **Des projets existent** : clique sur **+ Nouveau projet**, saisis le nom, puis **OK**. Le nouveau projet est sélectionné à la suite de l'enregistrement.
+
+Quelques règles utiles :
+
+- Un nom vide est refusé (le navigateur bloque l'envoi du formulaire).
+- Deux projets peuvent porter le même nom : les noms ne sont pas uniques, seule la sélection courante distingue les données. Donne plutôt des noms explicites (« JDT 2026 », « Stage ETML », …).
+- Le nouveau projet est vide : il faut lui créer une semaine avant de pouvoir saisir des tâches.
+- Le nom peut être corrigé plus tard (voir le chapitre **Renommer un projet**) : inutile de tout recommencer pour une faute de frappe.
+
+L'ajout se fait directement dans Supabase, dans la table `projects`, avec `user_id` rempli automatiquement par `auth.uid()`.
