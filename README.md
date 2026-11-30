@@ -125,6 +125,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 41. Sécurité du jeton GitHub
 - 42. Le schéma de la base
 - 43. Exécuter les migrations dans le bon ordre
+- 44. Déployer sur Vercel
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -722,3 +723,14 @@ Ordre conseillé sur une base ancienne : `migration_projects.sql`, puis `migrati
 Après une migration, **recharge la page** : l'app garde en mémoire la liste des colonnes au chargement. Si une migration manque, l'app le dit explicitement dans le message d'erreur et nomme le fichier à exécuter.
 
 Les semaines qui n'auraient pas de projet (bases très anciennes) sont rattachées automatiquement à un projet « Mon projet » au premier chargement.
+
+### 44. Déployer sur Vercel
+
+Le build est un projet Vite classique : `npm run build` produit `dist/`, servi tel quel.
+
+1. Importe le dépôt dans Vercel ; si l'app n'est pas à la racine, renseigne le *Root Directory*.
+2. **Framework Preset** : Vite (détecté automatiquement). *Build Command* `npm run build`, *Output Directory* `dist`.
+3. **Project Settings → Environment Variables** : ajoute `JDT_SUPABASE_URL` et `JDT_SUPABASE_ANON_KEY` pour *Production* (et *Preview* si tu veux tester les branches), puis **redéploie** : un changement de variable n'est pas pris en compte par un déploiement déjà en ligne.
+4. Dans Supabase → *Authentication → URL Configuration*, ajoute l'URL de production (et l'URL de preview) : sans cela, la confirmation d'e-mail renvoie vers `localhost`.
+
+Le préfixe `JDT_` est imposé par `envPrefix` dans `vite.config.js` : une variable nommée `VITE_SUPABASE_URL` ne serait pas lue. N'expose jamais la clé `service_role` : seule la clé `anon` doit être dans le navigateur.
