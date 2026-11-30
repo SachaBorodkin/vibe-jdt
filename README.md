@@ -93,6 +93,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 9. Créer une semaine
 - 10. Numérotation et titre des semaines
 - 11. Naviguer entre les semaines
+- 12. Supprimer une semaine
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -228,3 +229,14 @@ La liste des dossiers est triée de la **plus récente à la plus ancienne** : l
 - S'il n'y a aucune semaine, la zone principale affiche « Crée ou sélectionne une semaine. ».
 
 Le numéro affiché et l'ordre de la liste ne dépendent que des dates : renommer une semaine ne la déplace pas.
+
+### 12. Supprimer une semaine
+
+Le bouton **Supprimer** de l'en-tête de la semaine (à droite du titre) demande confirmation : « Supprimer « Semaine 3 » et toutes ses entrées ? ». Le libellé de la confirmation reprend le titre réel, pour éviter de supprimer la mauvaise semaine.
+
+- La suppression retire la semaine (`weeks`) et, en cascade, ses tâches (`entries`) et ses événements (`events`).
+- La zone principale affiche alors « Crée ou sélectionne une semaine. » : il faut choisir un autre dossier dans la liste.
+- Le total du projet et les numéros des semaines suivantes sont recalculés immédiatement.
+- Comme pour les projets, rien n'est supprimé côté GitHub : un fichier déjà commité reste dans le dépôt.
+
+Ce bouton est aussi masqué à l'impression : une impression ne peut pas déclencher de suppression.
