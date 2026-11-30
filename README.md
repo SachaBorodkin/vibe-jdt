@@ -120,6 +120,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 36. Configurer le dépôt et la branche
 - 37. Créer et coller le jeton GitHub
 - 38. Le jeton n'est saisi qu'une seule fois
+- 39. Committer en un clic
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -639,3 +640,18 @@ Conséquences pratiques :
 - Changer de navigateur redemande le jeton une fois, sauf si la table existe (il est alors relu depuis Supabase).
 - Vider les données du site efface la copie locale ; le jeton revient à la prochaine connexion s'il est en base.
 - Un token expiré doit être remplacé dans le panneau : c'est le même champ, il suffit de le sélectionner, coller le nouveau et cliquer **Enregistrer**.
+
+### 39. Committer en un clic
+
+Dès qu'un dépôt valide et un jeton sont enregistrés, le bouton **Commit JDT dans le repo sous doc/** apparaît directement dans la barre latérale, sous les PDF. Il n'est pas nécessaire d'ouvrir le panneau.
+
+Déroulement :
+
+1. Le bouton passe en **Commit en cours…** (désactivé pour éviter un double envoi).
+2. Le journal complet du projet est généré et envoyé à GitHub.
+3. En cas de succès : « Journal commité dans doc/jdt-<projet>.md. » suivi du lien **voir le commit ↗**, qui ouvre le commit sur GitHub dans un nouvel onglet.
+4. En cas d'échec : un message rouge explicite remplace le succès (voir le chapitre suivant).
+
+Les messages sont remis à zéro quand tu changes de projet, pour ne pas confondre le résultat d'un projet avec celui d'un autre. Le même bouton existe aussi dans le panneau **Dépôt GitHub**, avec le même comportement.
+
+Le commit contient **tout** le projet (toutes ses semaines), pas seulement la semaine ouverte.
