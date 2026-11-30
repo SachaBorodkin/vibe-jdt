@@ -116,6 +116,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 32. Télécharger un PDF
 - 33. Ce que contient le PDF
 - 34. Imprimer la page du navigateur
+- 35. Commit JDT sur GitHub : le principe
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -572,3 +573,21 @@ La feuille de style prévoit trois choses pour l'impression :
 - les champs gardent leurs valeurs : un `textarea` imprimé montre son texte, pas un cadre vide.
 
 Conseil : choisis **Paysage** et une échelle de 80 à 90 % dans la boîte de dialogue, sinon les dix colonnes sont tassées. Pour un document à envoyer, préfère les boutons PDF : ils sont plus réguliers que l'impression du navigateur.
+
+### 35. Commit JDT sur GitHub : le principe
+
+Le commit JDT envoie le journal complet du projet courant dans le dépôt GitHub configuré, sous forme d'un fichier Markdown généré :
+
+```
+doc/jdt-<projet>.md          (ex. doc/jdt-jdt-2026.md)
+```
+
+Le chemin est stable : chaque commit **remplace** le même fichier au lieu d'en créer un nouveau, ce qui garde un historique lisible dans Git (un commit par mise à jour du journal, pas cinquante fichiers datés).
+
+Le message de commit est fixe, sans saisie :
+
+```
+docs(doc): Rédaction du JDT (fichier généré à partir de https://vibe-jdt.vercel.app/)
+```
+
+Techniquement, l'app appelle l'API REST GitHub **Contents** : elle lit le `sha` du fichier existant, puis l'envoie en `PUT` avec le contenu encodé en base64 (UTF-8, donc les accents sont conservés). Il n'y a ni `git clone`, ni serveur intermédiaire : tout part du navigateur, avec ton jeton.
