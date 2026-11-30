@@ -123,6 +123,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 39. Committer en un clic
 - 40. Résoudre les erreurs de commit
 - 41. Sécurité du jeton GitHub
+- 42. Le schéma de la base
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -687,3 +688,19 @@ Ce que cela implique, et comment limiter les dégâts :
 - n'utilise jamais un jeton `admin` ou `delete_repo` : l'app n'en a pas besoin.
 
 Pour remplacer un jeton : même champ, coller le nouveau, **Enregistrer** (upsert dans `github_tokens`, écrasement dans `localStorage`).
+
+### 42. Le schéma de la base
+
+Cinq tables, toutes dans le schéma `public`, toutes protégées par Row Level Security sur `user_id` :
+
+**`projects`** — un projet par ligne : `name`, `github_repo`, `github_branch` (`main` par défaut), `created_at`.
+
+**`weeks`** — `project_id` (cascade), `start_date` (le lundi), `label` (titre optionnel).
+
+**`entries`** — les tâches : `week_id` (cascade), `date`, `task`, `kind` (défaut `Implémentation`), `status` (`done`/`wip`), `minutes` (≥ 0), `commit_url`, `comment`, `outcome` (`success`/`failure`/null), `overtime` (booléen, défaut `false`).
+
+**`events`** — `week_id` (cascade), `date`, `kind` (`etml`/`absence`/`imprevu`/`autre`), `description`, `minutes_lost` (≥ 0).
+
+**`github_tokens`** — `user_id` en clé primaire (une ligne par compte), `token`, `updated_at`.
+
+Trois index accélèrent les lectures par parent (`weeks_project_idx`, `entries_week_idx`, `events_week_idx`). Les suppressions en cascade font qu'un projet supprimé ne laisse aucune ligne orpheline, et la politique RLS `for all using (auth.uid() = user_id) with check (…)` interdit de lire ou d'écrire les données d'un autre compte.
