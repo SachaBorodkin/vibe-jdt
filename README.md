@@ -110,6 +110,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 26. Le tableau des événements
 - 27. Les types d'événement
 - 28. Le temps perdu sur un événement
+- 29. Les totaux par jour
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -474,3 +475,14 @@ La colonne **Temps perdu** mesure ce que l'événement a coûté en temps travai
 - Une saisie invalide est annulée, comme pour les durées de tâche.
 
 Les événements sont triés par date puis par ordre de création, indépendamment des tâches : les deux tableaux ne se mélangent jamais.
+
+### 29. Les totaux par jour
+
+Après la dernière tâche de chaque journée, une ligne de total grisée apparaît automatiquement : `Total Lundi 09.11.2026` à droite, la somme du jour au centre.
+
+- Le total additionne uniquement les durées des tâches de ce jour, pas les événements.
+- Si des tâches du jour sont en HS, la cellule de droite précise `dont 1h30 d'heures supplémentaires`.
+- La ligne n'est pas éditable et n'existe pas en base : elle est recalculée à l'affichage. Supprimer la dernière tâche d'un jour fait donc disparaître sa ligne de total.
+- Le format est double quand c'est utile : `190 min (3h10)`, pour ne pas obliger à convertir mentalement.
+
+Changer la date d'une tâche déplace la ligne et recalcule les deux totaux concernés (l'ancien jour et le nouveau), sans autre action.
