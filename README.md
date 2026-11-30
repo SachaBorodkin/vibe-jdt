@@ -102,6 +102,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 18. Un type personnalisé (« Autre… »)
 - 19. La colonne État : [WIP] et [DONE]
 - 20. Le commentaire obligatoire au-delà de 45 minutes
+- 21. Saisir une durée
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -363,3 +364,20 @@ Règle du journal : **toute tâche de 45 minutes ou plus doit être commentée**
 Le commentaire est libre et multiligne (comme le champ Tâche, il grandit avec le texte). Dans l'export Markdown, il apparaît en note sous le tableau du jour : `- **Tâche** (1h30) : explication`. C'est cette ligne qui justifie le temps passé lors d'un contrôle.
 
 Un commentaire vide est envoyé en base comme `null`, pas comme chaîne vide.
+
+### 21. Saisir une durée
+
+Le champ **Durée** accepte plusieurs écritures, converties en minutes :
+
+| Saisie | Résultat | Remarque |
+|---|---|---|
+| `45` | 45 min | minutes seules |
+| `45m` / `45 min` | 45 min | suffixe toléré |
+| `1h` | 60 min | heures pleines |
+| `1h30` | 90 min | heures et minutes |
+| `1:30` | 90 min | deux-points au lieu du `h` |
+| `1.5h` | 90 min | décimales, virgule acceptée (`1,5h`) |
+
+Après validation, le champ réaffiche toujours la forme normalisée `X min`. Une saisie incompréhensible (`abc`, `1h3x`) est annulée et l'ancienne valeur revient : la durée n'est jamais corrompue.
+
+La colonne affiche les **minutes brutes**, pas des heures : c'est le total du jour qui propose les deux lectures (`190 min (3h10)`). Une durée vide vaut `0 min`, et la base refuse toute valeur négative (`check (minutes >= 0)`).
