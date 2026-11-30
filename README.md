@@ -100,6 +100,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 16. Écrire la tâche
 - 17. La colonne Type : les cinq types
 - 18. Un type personnalisé (« Autre… »)
+- 19. La colonne État : [WIP] et [DONE]
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -338,3 +339,14 @@ Le menu Type contient une dernière entrée, **Autre…**. Elle affiche un secon
 - Pour revenir à un type prédéfini, rouvre le menu et choisis-le : le champ libre disparaît et le type redevient standard.
 
 Le type personnalisé suit la ligne dans les exports Markdown et PDF.
+
+### 19. La colonne État : [WIP] et [DONE]
+
+Deux valeurs seulement, choisies dans le menu de la colonne **État** :
+
+- **`[WIP]`** (work in progress) : la tâche est commencée mais pas finie. La ligne est légèrement teintée et une étiquette `[WIP]` apparaît sous le libellé de la tâche.
+- **`[DONE]`** : la tâche est terminée.
+
+Cette valeur est enregistrée dans `entries.status` (`wip` ou `done`, contrainte de base) et se retrouve dans tous les exports : le Markdown écrit « En cours » ou « Terminé » et ajoute `[WIP]` après le libellé, le PDF affiche `[WIP]` ou `[DONE]` dans sa propre colonne.
+
+Une tâche neuve est en `[WIP]` : c'est volontaire, on n'oublie pas de la passer en `[DONE]`. L'état ne dépend pas du résultat : une tâche terminée peut avoir échoué (`Échec`), et une tâche en cours peut avoir un résultat partiel en `Succès`.
