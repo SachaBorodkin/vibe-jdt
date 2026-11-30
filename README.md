@@ -111,6 +111,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 27. Les types d'événement
 - 28. Le temps perdu sur un événement
 - 29. Les totaux par jour
+- 30. Les totaux de semaine et de projet
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -486,3 +487,14 @@ Après la dernière tâche de chaque journée, une ligne de total grisée appara
 - Le format est double quand c'est utile : `190 min (3h10)`, pour ne pas obliger à convertir mentalement.
 
 Changer la date d'une tâche déplace la ligne et recalcule les deux totaux concernés (l'ancien jour et le nouveau), sans autre action.
+
+### 30. Les totaux de semaine et de projet
+
+Sous le tableau, deux lignes de pied de page :
+
+- **Total semaine** — la somme des tâches de la semaine ouverte, avec `dont X HS` si des heures supplémentaires sont cochées. Le même chiffre apparaît à droite du dossier dans la barre latérale, ce qui permet de comparer les semaines sans les ouvrir.
+- **Total projet** — la somme de toutes les semaines du projet courant. Il est aussi affiché dans le bloc du bas de la barre latérale (`Total « nom du projet »`) et repris en tête du PDF.
+
+Les trois niveaux (jour, semaine, projet) sont calculés à partir de la même fonction : ils sont donc toujours cohérents entre eux. Les événements n'y entrent pas, et une tâche en `[WIP]` compte comme une tâche `[DONE]` : ce qui est totalisé, c'est le temps passé, pas l'avancement.
+
+Un projet sans aucune tâche affiche `0 min` partout, sans erreur.
