@@ -87,6 +87,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 3. Créer son compte et se connecter
 - 4. Le sélecteur de projet
 - 5. Créer un projet
+- 6. Renommer un projet
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -148,3 +149,14 @@ Quelques règles utiles :
 - Le nom peut être corrigé plus tard (voir le chapitre **Renommer un projet**) : inutile de tout recommencer pour une faute de frappe.
 
 L'ajout se fait directement dans Supabase, dans la table `projects`, avec `user_id` rempli automatiquement par `auth.uid()`.
+
+### 6. Renommer un projet
+
+Le bouton crayon, à droite du menu Projet, ouvre une boîte de dialogue pré-remplie avec le nom actuel.
+
+- Valide avec **OK** pour enregistrer, **Annuler** pour ne rien changer.
+- Un nom vide est ignoré : on ne peut pas laisser un projet sans nom.
+- Le renommage ne touche ni les semaines, ni les tâches, ni les événements : seul `projects.name` change.
+- En revanche, le renommage change le **nom des fichiers futurs** : l'export Markdown ou PDF suivant portera le nouveau nom, et le prochain commit JDT écrira dans `doc/jdt-<nouveau-slug>.md` — l'ancien fichier du dépôt n'est pas renommé ni supprimé pour autant.
+
+Le plus simple, si un nom doit changer durablement, est donc de le faire au début du projet plutôt qu'après plusieurs commits.
