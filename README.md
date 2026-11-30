@@ -115,6 +115,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 31. Exporter en Markdown
 - 32. Télécharger un PDF
 - 33. Ce que contient le PDF
+- 34. Imprimer la page du navigateur
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -559,3 +560,15 @@ Pour chaque semaine :
 - `Aucune tâche.` centré sur toute la largeur quand la semaine est vide.
 
 En bas de chaque page : `Journal de travail – <projet> - généré le 30.11.2026` à gauche et `1 / 7` à droite. Le lien d'un artefact est cliquable dans le PDF.
+
+### 34. Imprimer la page du navigateur
+
+En plus des PDF générés par l'app, la page elle-même s'imprime proprement avec **Ctrl+P** (Cmd+P sur macOS). Il n'y a pas de bouton dédié : c'est l'impression habituelle du navigateur.
+
+La feuille de style prévoit trois choses pour l'impression :
+
+- tout ce qui est marqué `no-print` disparaît : barre latérale entière, boutons d'ajout, boutons Renommer / Supprimer, croix de suppression et sélecteur de calendrier ;
+- la largeur minimale du tableau (`min-width: 1300px`, utile pour ne pas écraser les colonnes à l'écran) est neutralisée, sinon le tableau serait rogné à droite ;
+- les champs gardent leurs valeurs : un `textarea` imprimé montre son texte, pas un cadre vide.
+
+Conseil : choisis **Paysage** et une échelle de 80 à 90 % dans la boîte de dialogue, sinon les dix colonnes sont tassées. Pour un document à envoyer, préfère les boutons PDF : ils sont plus réguliers que l'impression du navigateur.
