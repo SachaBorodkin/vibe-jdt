@@ -109,6 +109,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 25. Supprimer une tâche
 - 26. Le tableau des événements
 - 27. Les types d'événement
+- 28. Le temps perdu sur un événement
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -462,3 +463,14 @@ Quatre valeurs, définies par le schéma (`check (kind in (…))`) :
 Une nouvelle ligne de événement arrive en `imprévu` avec `0 min` de temps perdu : c'est le cas le plus fréquent, à toi de choisir un autre type si besoin.
 
 Le type est écrit tel quel dans l'export Markdown (`**Événements :**` puis `- Absence : description (−1h30)`) et dans le PDF. Il n'y a pas de type personnalisé pour les événements : la liste est fermée par la contrainte de base.
+
+### 28. Le temps perdu sur un événement
+
+La colonne **Temps perdu** mesure ce que l'événement a coûté en temps travaillable. Elle est stockée dans `events.minutes_lost` (entier ≥ 0) et se saisit exactement comme une durée de tâche : `45`, `1h30`, `0:30`, `1.5h`.
+
+- Une absence d'une journée complète se note en minutes réelles de travail prévues (par exemple `480` pour 8 h) ou en durée symbolique, selon la convention que tu veux tenir — l'important est de rester cohérent toute l'année.
+- Laisser `0 min` est valable : l'événement documente alors un fait sans impact chiffré.
+- Le temps perdu n'est **pas** déduit des totaux : il est affiché à côté de la description (`−1h30` en Markdown). À toi de comparer avec la semaine type.
+- Une saisie invalide est annulée, comme pour les durées de tâche.
+
+Les événements sont triés par date puis par ordre de création, indépendamment des tâches : les deux tableaux ne se mélangent jamais.
