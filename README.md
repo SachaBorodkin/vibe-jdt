@@ -88,6 +88,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 4. Le sélecteur de projet
 - 5. Créer un projet
 - 6. Renommer un projet
+- 7. Supprimer un projet
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -160,3 +161,15 @@ Le bouton crayon, à droite du menu Projet, ouvre une boîte de dialogue pré-re
 - En revanche, le renommage change le **nom des fichiers futurs** : l'export Markdown ou PDF suivant portera le nouveau nom, et le prochain commit JDT écrira dans `doc/jdt-<nouveau-slug>.md` — l'ancien fichier du dépôt n'est pas renommé ni supprimé pour autant.
 
 Le plus simple, si un nom doit changer durablement, est donc de le faire au début du projet plutôt qu'après plusieurs commits.
+
+### 7. Supprimer un projet
+
+La corbeille, à droite du menu Projet, demande confirmation avec un message explicite : « Supprimer le projet « … » avec TOUTES ses semaines, tâches et événements ? Cette action est irréversible. »
+
+Ce qui se passe ensuite :
+
+- la ligne du projet est supprimée (`projects`), et Supabase supprime en cascade ses semaines (`weeks`), donc les tâches (`entries`) et les événements (`events`) rattachés ;
+- l'app bascule automatiquement sur le premier projet restant, ou sur l'écran « Crée ton premier projet pour commencer. » s'il n'en reste aucun ;
+- les fichiers déjà commités sur GitHub ne sont **pas** supprimés : ce qui est parti dans le dépôt reste dans l'historique Git.
+
+Avant une suppression, le réflexe utile est d'exporter le journal en Markdown ou en PDF : c'est la seule sauvegarde locale rapide.
