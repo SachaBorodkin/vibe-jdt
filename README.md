@@ -92,6 +92,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 8. Anatomie de la barre latérale
 - 9. Créer une semaine
 - 10. Numérotation et titre des semaines
+- 11. Naviguer entre les semaines
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -216,3 +217,14 @@ Conséquences pratiques :
 Le **titre** (« Renommer », dans l'en-tête de la semaine) est libre et optionnel. Il s'affiche collé au numéro, séparé par un point médian : `Semaine 3 · Sprint 4`. Un titre vide efface le complément et ne garde que `Semaine 3`.
 
 Le même libellé sert partout : barre latérale, titre de la semaine, export Markdown et PDF.
+
+### 11. Naviguer entre les semaines
+
+La liste des dossiers est triée de la **plus récente à la plus ancienne** : la semaine en cours reste en haut, sans avoir à faire défiler. Un clic sur une ligne ouvre la semaine dans la zone principale ; la ligne active est surlignée.
+
+- Chaque ligne affiche, à droite, le total de la semaine (`0 min` pour une semaine vide).
+- À l'ouverture d'un projet, la semaine la plus récente est sélectionnée automatiquement. C'est le comportement à connaître après un changement de projet : on ne revient pas sur la semaine qu'on consultait avant.
+- L'en-tête rappelle de quelle semaine il s'agit : `Semaine 5 · Sprint 2` et, en dessous, `Semaine du 09.11.2026`.
+- S'il n'y a aucune semaine, la zone principale affiche « Crée ou sélectionne une semaine. ».
+
+Le numéro affiché et l'ordre de la liste ne dépendent que des dates : renommer une semaine ne la déplace pas.
