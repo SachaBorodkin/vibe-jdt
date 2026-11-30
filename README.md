@@ -122,6 +122,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 38. Le jeton n'est saisi qu'une seule fois
 - 39. Committer en un clic
 - 40. Résoudre les erreurs de commit
+- 41. Sécurité du jeton GitHub
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -672,3 +673,17 @@ Les messages sont écrits pour être lus tels quels. Les cas courants :
 | erreur réseau / `Failed to fetch` | coupure, bloqueur de publicité ou proxy | désactiver le bloqueur pour `api.github.com` et réessayer |
 
 Un 404 à la **lecture** du fichier est normal : il signifie que `doc/jdt-<projet>.md` n'existe pas encore, et le premier commit le crée.
+
+### 41. Sécurité du jeton GitHub
+
+Le jeton est stocké **en clair**, à deux endroits : la table `github_tokens` (protégée par Row Level Security, donc lisible seulement par ton compte) et le `localStorage` du navigateur (lisible par n'importe quel script exécuté sur la page).
+
+Ce que cela implique, et comment limiter les dégâts :
+
+- utilise un **jeton fine-grained limité à un seul dépôt** avec la seule permission *Contents : Read and write* : même volé, il ne peut toucher que ce dépôt et ne peut pas lire ton profil ni tes autres projets ;
+- mets une **date d'expiration** (90 jours) et renouvelle-la ;
+- en cas de doute, **révoque** le jeton sur GitHub (Settings → Developer settings → Tokens) : la révocation est immédiate, le commit suivant renverra 401 ;
+- ne partage pas ta session ni ton navigateur avec le mode développeur ouvert ;
+- n'utilise jamais un jeton `admin` ou `delete_repo` : l'app n'en a pas besoin.
+
+Pour remplacer un jeton : même champ, coller le nouveau, **Enregistrer** (upsert dans `github_tokens`, écrasement dans `localStorage`).
