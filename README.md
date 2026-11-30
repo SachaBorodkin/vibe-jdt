@@ -90,6 +90,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 6. Renommer un projet
 - 7. Supprimer un projet
 - 8. Anatomie de la barre latérale
+- 9. Créer une semaine
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -188,3 +189,15 @@ De haut en bas, toujours dans le même ordre :
 Le bloc du bas est le seul qui ne défile pas avec la liste : sur un projet de plusieurs mois, on garde toujours les exports sous la main.
 
 Tout ce qui est marqué `no-print` (cette barre entière, les boutons d'ajout et les colonnes d'action) disparaît à l'impression et dans le PDF généré par le navigateur.
+
+### 9. Créer une semaine
+
+Le formulaire **Nouvelle semaine** de la barre latérale crée un dossier.
+
+1. Choisis une date : n'importe quel jour de la semaine voulue. L'app prend automatiquement le **lundi** de cette semaine comme date de début (`start_date`), donc le lundi 09.11.2026 si tu saisis le mercredi 11.11.2026.
+2. Ajoute éventuellement un titre (« Semaine de stage », « Sprint 4 », …) : il s'affiche après le numéro de semaine.
+3. Clique sur **+ Créer le dossier**. La nouvelle semaine s'ouvre tout de suite dans la zone principale.
+
+Si la semaine existe déjà, rien n'est créé : l'app affiche « La semaine du 09.11.2026 existe déjà. » et sélectionne le dossier existant. Le contrôle se fait sur la date du lundi, pas sur le titre.
+
+Un projet peut donc contenir au maximum une semaine par lundi : impossible de créer deux « semaines du 09.11.2026 ».
