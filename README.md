@@ -114,6 +114,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 30. Les totaux de semaine et de projet
 - 31. Exporter en Markdown
 - 32. Télécharger un PDF
+- 33. Ce que contient le PDF
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -544,3 +545,17 @@ Deux boutons, générés par l'app (pas par l'imprimante du navigateur) :
 Le document est en **A4 paysage**, avec une marge de 14 mm. Chaque semaine a son en-tête, son tableau de tâches et, s'il y en a, son tableau d'événements ; les sauts de page se font proprement entre les semaines (une semaine ne commence jamais en bas de page).
 
 Les deux boutons produisent un vrai fichier PDF, indépendant du navigateur : même résultat sur Chrome, Firefox ou Safari, contrairement à « Imprimer → Enregistrer en PDF » qui applique les réglages de la machine.
+
+### 33. Ce que contient le PDF
+
+En-tête : `Journal de travail – <projet>` puis le **total du projet** et, s'il y en a, les heures supplémentaires, en gris.
+
+Pour chaque semaine :
+
+- le titre (`Semaine 3 · Sprint 4`) et un filet horizontal ;
+- le tableau **Date / Tâche / Type / État / Commentaire / Durée / Artefact / Résultat / HS**, avec les types colorés comme à l'écran (fond clair, texte foncé) ;
+- la ligne `Total <jour>` après chaque journée, en gras sur fond gris, et `Total semaine` en bleu accent ;
+- s'il y a des événements, un second tableau **Date / Type / Description / Temps perdu** ;
+- `Aucune tâche.` centré sur toute la largeur quand la semaine est vide.
+
+En bas de chaque page : `Journal de travail – <projet> - généré le 30.11.2026` à gauche et `1 / 7` à droite. Le lien d'un artefact est cliquable dans le PDF.
