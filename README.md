@@ -96,6 +96,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 12. Supprimer une semaine
 - 13. Le tableau des tâches : les colonnes
 - 14. Ajouter une tâche
+- 15. Choisir la date d'une tâche
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -277,3 +278,19 @@ La ligne créée contient des valeurs par défaut :
 Il n'y a pas de brouillon : la ligne existe en base dès le clic. Si elle a été créée par erreur, supprime-la avec la croix de la dernière colonne — c'est aussi simple que de la remplir.
 
 On peut ajouter autant de lignes que nécessaire sur la même journée : elles sont ordonnées par date, puis par ordre de création. Le total du jour se met à jour après chaque modification de durée.
+
+### 15. Choisir la date d'une tâche
+
+La colonne Date affiche toujours `jj/mm/aaaa`, quelle que soit la langue du navigateur. Deux façons de saisir :
+
+- **Au clavier** : tape `25/11/2026`, puis Tab ou Entrée. Les points et les tirets sont acceptés (`25.11.2026`, `25-11-2026`), ainsi que l'année en tête (`2026-11-25`).
+- **Au calendrier** : le bouton calendrier à droite du champ ouvre le sélecteur du navigateur ; la date choisie s'écrit dans le champ.
+
+Une date impossible (`31/02/2026`, `32/01/2026`) est refusée et le champ revient à la valeur précédente : rien n'est enregistré.
+
+À la création d'une ligne, la date proposée suit une règle simple :
+
+- si la semaine affichée est **la semaine en cours**, la nouvelle ligne est datée d'**aujourd'hui** ;
+- sinon (semaine passée ou future), elle reprend **la dernière date utilisée** dans cette semaine, ou le lundi si la semaine est vide.
+
+Changer la date d'une tâche la déplace dans le tableau (les lignes sont triées par date) et dans le total du jour.
