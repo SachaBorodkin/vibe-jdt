@@ -89,6 +89,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 5. Créer un projet
 - 6. Renommer un projet
 - 7. Supprimer un projet
+- 8. Anatomie de la barre latérale
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -173,3 +174,17 @@ Ce qui se passe ensuite :
 - les fichiers déjà commités sur GitHub ne sont **pas** supprimés : ce qui est parti dans le dépôt reste dans l'historique Git.
 
 Avant une suppression, le réflexe utile est d'exporter le journal en Markdown ou en PDF : c'est la seule sauvegarde locale rapide.
+
+### 8. Anatomie de la barre latérale
+
+De haut en bas, toujours dans le même ordre :
+
+1. **Journal de travail** — le titre de l'app.
+2. **Projet** — menu de sélection, crayon, corbeille, et bouton *+ Nouveau projet*.
+3. **Nouvelle semaine** — un champ date (n'importe quel jour de la semaine à créer), un champ « Titre (optionnel) » et le bouton *+ Créer le dossier*.
+4. **Liste des dossiers** — une ligne par semaine, avec une icône dossier, le numéro, le titre éventuel et le total de la semaine. La semaine ouverte est surlignée.
+5. **Bas de barre** — le total du projet, les trois exports (Markdown, PDF de la semaine, PDF de tout le projet), le bouton de commit GitHub quand il est disponible, le panneau *Dépôt GitHub* et la déconnexion.
+
+Le bloc du bas est le seul qui ne défile pas avec la liste : sur un projet de plusieurs mois, on garde toujours les exports sous la main.
+
+Tout ce qui est marqué `no-print` (cette barre entière, les boutons d'ajout et les colonnes d'action) disparaît à l'impression et dans le PDF généré par le navigateur.
