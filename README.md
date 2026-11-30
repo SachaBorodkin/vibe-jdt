@@ -84,6 +84,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 <!-- toc -->
 - 1. Comment lire ce manuel
 - 2. Prérequis et installation locale
+- 3. Créer son compte et se connecter
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -108,3 +109,14 @@ Avant de lancer l'app, il faut trois choses : **Node.js 18 ou plus**, un **proje
 Si ces deux variables manquent, l'app n'affiche pas d'erreur technique mais un écran **« Configuration requise »** avec le rappel des deux lignes à créer : c'est le signe que le `.env` est absent, mal nommé ou lu avant redémarrage du serveur.
 
 Après toute modification du `.env`, il faut **redémarrer `npm run dev`** : Vite ne relit pas ce fichier à chaud.
+
+### 3. Créer son compte et se connecter
+
+Le premier écran demande une adresse e-mail et un mot de passe (6 caractères minimum). Deux modes, sur la même carte :
+
+- **Se connecter** : pour un compte existant.
+- **S'inscrire** : crée le compte, puis connecte directement. Si la confirmation par e-mail est activée dans Supabase (*Authentication → Providers → Email → Confirm email*), l'app affiche « Compte créé. Vérifie tes e-mails pour confirmer, puis connecte-toi. » : il faut cliquer le lien reçu avant de pouvoir entrer.
+
+Une fois connecté, chaque compte ne voit que ses propres données : les tables sont protégées par Row Level Security et filtrées sur `user_id`. Deux personnes sur la même instance Supabase ont donc deux journaux totalement séparés.
+
+Pour quitter, utilise **Déconnexion** en bas de la barre latérale. La session est conservée par Supabase dans le navigateur : on reste connecté après un rechargement, jusqu'à la déconnexion ou l'expiration du jeton.
