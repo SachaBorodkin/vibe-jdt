@@ -112,6 +112,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 28. Le temps perdu sur un événement
 - 29. Les totaux par jour
 - 30. Les totaux de semaine et de projet
+- 31. Exporter en Markdown
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -498,3 +499,36 @@ Sous le tableau, deux lignes de pied de page :
 Les trois niveaux (jour, semaine, projet) sont calculés à partir de la même fonction : ils sont donc toujours cohérents entre eux. Les événements n'y entrent pas, et une tâche en `[WIP]` compte comme une tâche `[DONE]` : ce qui est totalisé, c'est le temps passé, pas l'avancement.
 
 Un projet sans aucune tâche affiche `0 min` partout, sans erreur.
+
+### 31. Exporter en Markdown
+
+Le bouton **Exporter (Markdown)**, dans le bloc du bas de la barre latérale, télécharge tout le projet courant dans un fichier `jdt-<projet>-<date>.md` (par exemple `jdt-jdt-2026-2026-11-30.md`).
+
+Structure du fichier :
+
+```markdown
+# Journal de travail – Mon projet
+
+## Semaine 1 · Stage
+
+### Lundi 09.11.2026
+
+| Tâche | Type | Statut | Durée | Artefact | Résultat | HS |
+|---|---|---|---|---|---|---|
+| Corriger les totaux [WIP] | Implémentation | En cours | 1h30 | [commit](…) | Succès | oui |
+
+- **Corriger les totaux** (1h30) : explication du commentaire
+
+**Événements :**
+- Activité ETML : cours du matin (−2h)
+
+**Total du jour : 1h30** dont 1h30 d'heures supplémentaires
+
+**Total de la semaine : 1h30** (dont 1h30 HS)
+
+---
+
+## Total du projet : 1h30
+```
+
+Points à connaître : les semaines sont triées chronologiquement, les jours sans entrée sont omis, les tubes `|` d'un libellé sont échappés (`\|`) et les retours à la ligne remplacés par des espaces pour ne pas casser les tableaux.
