@@ -105,6 +105,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 21. Saisir une durée
 - 22. La colonne Artefact (lien du commit)
 - 23. La colonne Résultat
+- 24. La case HS (heures supplémentaires)
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -406,3 +407,14 @@ Trois choix dans le menu **Résultat** :
 Un échec documenté vaut mieux qu'une ligne effacée : il montre le travail réel et évite de refaire deux fois la même impasse. La base n'accepte que `success`, `failure` ou l'absence de valeur (contrainte `check`).
 
 Le résultat est purement déclaratif : il n'entre dans aucun total et ne modifie pas l'état (`[WIP]` / `[DONE]`). C'est une information de lecture, reprise telle quelle dans les exports — « Succès » / « Échec » en Markdown, mêmes mots dans le PDF.
+
+### 24. La case HS (heures supplémentaires)
+
+La colonne **HS** est une simple case à cocher. Cochée, elle marque la tâche comme effectuée en dehors de l'horaire normal ; la durée de la ligne est alors aussi comptée comme heure supplémentaire.
+
+- La coche est enregistrée dans `entries.overtime` (booléen, `false` par défaut).
+- Les totaux affichent le complément : `dont 1h30 d'heures supplémentaires` sous le total du jour, `dont 1h30 HS` sous les totaux de semaine et de projet.
+- L'export Markdown ajoute une colonne `HS` (`oui` ou vide) et précise `(dont 1h30 HS)` au total de semaine ; le PDF a la même colonne.
+- Une tâche peut être en HS quel que soit son type : une permanence le samedi compte comme les autres.
+
+Le total HS n'est pas un total séparé : il est toujours inclus dans le total général, puis rappelé à part. Décocher la case retire immédiatement la ligne du total HS.
