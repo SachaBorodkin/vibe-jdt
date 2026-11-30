@@ -101,6 +101,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 17. La colonne Type : les cinq types
 - 18. Un type personnalisé (« Autre… »)
 - 19. La colonne État : [WIP] et [DONE]
+- 20. Le commentaire obligatoire au-delà de 45 minutes
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -350,3 +351,15 @@ Deux valeurs seulement, choisies dans le menu de la colonne **État** :
 Cette valeur est enregistrée dans `entries.status` (`wip` ou `done`, contrainte de base) et se retrouve dans tous les exports : le Markdown écrit « En cours » ou « Terminé » et ajoute `[WIP]` après le libellé, le PDF affiche `[WIP]` ou `[DONE]` dans sa propre colonne.
 
 Une tâche neuve est en `[WIP]` : c'est volontaire, on n'oublie pas de la passer en `[DONE]`. L'état ne dépend pas du résultat : une tâche terminée peut avoir échoué (`Échec`), et une tâche en cours peut avoir un résultat partiel en `Succès`.
+
+### 20. Le commentaire obligatoire au-delà de 45 minutes
+
+Règle du journal : **toute tâche de 45 minutes ou plus doit être commentée**. L'app la vérifie en direct, sans bloquer la saisie.
+
+- Dès qu'une durée atteint 45 min, la bordure du champ Commentaire passe en rouge et son texte d'aide devient « Commentaire requis (≥ 45 min) ».
+- Un bandeau au-dessus du tableau compte les lignes concernées : « 2 tâche(s) de 45 min ou plus sans commentaire : un commentaire est requis. » Il disparaît dès que tout est rempli.
+- Si la durée redescend sous 45 min, l'exigence disparaît : un commentaire déjà écrit n'est pas effacé.
+
+Le commentaire est libre et multiligne (comme le champ Tâche, il grandit avec le texte). Dans l'export Markdown, il apparaît en note sous le tableau du jour : `- **Tâche** (1h30) : explication`. C'est cette ligne qui justifie le temps passé lors d'un contrôle.
+
+Un commentaire vide est envoyé en base comme `null`, pas comme chaîne vide.
