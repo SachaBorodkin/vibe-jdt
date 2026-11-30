@@ -97,6 +97,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 13. Le tableau des tâches : les colonnes
 - 14. Ajouter une tâche
 - 15. Choisir la date d'une tâche
+- 16. Écrire la tâche
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -294,3 +295,16 @@ Une date impossible (`31/02/2026`, `32/01/2026`) est refusée et le champ revien
 - sinon (semaine passée ou future), elle reprend **la dernière date utilisée** dans cette semaine, ou le lundi si la semaine est vide.
 
 Changer la date d'une tâche la déplace dans le tableau (les lignes sont triées par date) et dans le total du jour.
+
+### 16. Écrire la tâche
+
+La colonne **Tâche** est un champ multiligne qui **grandit avec le texte** : dès qu'une description dépasse une ligne, la ligne du tableau s'agrandit au lieu de couper le texte. Le redimensionnement est instantané, sans barre de défilement interne.
+
+Bonnes pratiques pour un journal lisible :
+
+- Commence par un verbe à l'infinitif : « Corriger le calcul des totaux », « Ajouter la colonne Type ».
+- Reste sur une action par ligne : c'est l'unité de durée et de résultat, pas un paragraphe de journée.
+- Mets les détails dans le **Commentaire**, pas dans la tâche : le commentaire est ce qui prouve le travail, la tâche est ce qui se lit d'un coup d'œil dans l'export.
+- Entrée valide la saisie et enregistre ; Maj+Entrée permet d'aller à la ligne dans le même champ si besoin (selon le navigateur).
+
+Le texte accepté est libre (accents, ponctuation, liens). Dans l'export Markdown, les barres verticales `|` sont échappées pour ne pas casser les tableaux, et les retours à la ligne sont transformés en espaces.
