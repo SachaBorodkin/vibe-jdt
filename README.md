@@ -91,6 +91,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 7. Supprimer un projet
 - 8. Anatomie de la barre latérale
 - 9. Créer une semaine
+- 10. Numérotation et titre des semaines
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -201,3 +202,17 @@ Le formulaire **Nouvelle semaine** de la barre latérale crée un dossier.
 Si la semaine existe déjà, rien n'est créé : l'app affiche « La semaine du 09.11.2026 existe déjà. » et sélectionne le dossier existant. Le contrôle se fait sur la date du lundi, pas sur le titre.
 
 Un projet peut donc contenir au maximum une semaine par lundi : impossible de créer deux « semaines du 09.11.2026 ».
+
+### 10. Numérotation et titre des semaines
+
+Chaque dossier affiche un numéro calculé, jamais saisi : **la semaine la plus ancienne du projet est la semaine 1**, la suivante la 2, etc. Le calcul se fait à chaque affichage, à partir des dates de début (`start_date`) triées.
+
+Conséquences pratiques :
+
+- Ajouter une semaine plus ancienne que la première **décale tous les numéros** d'un cran. Ce n'est pas un bug : la numérotation suit la chronologie.
+- Supprimer une semaine au milieu renumérote les suivantes.
+- Le numéro n'est pas le numéro de semaine ISO de l'année : c'est un compteur propre au projet, plus lisible pour un stage ou un suivi.
+
+Le **titre** (« Renommer », dans l'en-tête de la semaine) est libre et optionnel. Il s'affiche collé au numéro, séparé par un point médian : `Semaine 3 · Sprint 4`. Un titre vide efface le complément et ne garde que `Semaine 3`.
+
+Le même libellé sert partout : barre latérale, titre de la semaine, export Markdown et PDF.
