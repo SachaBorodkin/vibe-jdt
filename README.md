@@ -98,6 +98,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 14. Ajouter une tâche
 - 15. Choisir la date d'une tâche
 - 16. Écrire la tâche
+- 17. La colonne Type : les cinq types
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -308,3 +309,19 @@ Bonnes pratiques pour un journal lisible :
 - Entrée valide la saisie et enregistre ; Maj+Entrée permet d'aller à la ligne dans le même champ si besoin (selon le navigateur).
 
 Le texte accepté est libre (accents, ponctuation, liens). Dans l'export Markdown, les barres verticales `|` sont échappées pour ne pas casser les tableaux, et les retours à la ligne sont transformés en espaces.
+
+### 17. La colonne Type : les cinq types
+
+Le menu **Type** propose les cinq catégories attendues dans le journal :
+
+| Type | Couleur de fond | Usage typique |
+|---|---|---|
+| **Documentation** | bleu | Rédaction de docs, compte rendu, README |
+| **Analyse** | violet | Lecture de code, recherche, conception |
+| **Absent** | gris | Journée ou demi-journée non travaillée |
+| **Test** | turquoise | Essais, vérifications, recette |
+| **Implémentation** | vert | Développement, correction |
+
+La couleur est portée par la cellule (classe CSS `t-doc`, `t-analyse`, `t-absent`, `t-test`, `t-impl`) et reprise dans le PDF avec des teintes équivalentes. Elle sert uniquement à la lecture : le type n'entre dans aucun total.
+
+Un nouveau type choisi en cours de saisie ne change pas les autres lignes : la valeur est stockée ligne par ligne. Toute ligne créée sans choix démarre en `Implémentation`, la valeur par défaut du schéma.
