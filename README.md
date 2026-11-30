@@ -108,6 +108,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 24. La case HS (heures supplémentaires)
 - 25. Supprimer une tâche
 - 26. Le tableau des événements
+- 27. Les types d'événement
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -446,3 +447,18 @@ Cinq colonnes :
 | ***(action)*** | Croix de suppression |
 
 Le bouton **+ Ajouter un événement** crée une ligne datée comme une tâche (aujourd'hui dans la semaine en cours). Un événement ne compte **jamais** dans les totaux de travail : il explique le temps perdu, il ne l'ajoute pas.
+
+### 27. Les types d'événement
+
+Quatre valeurs, définies par le schéma (`check (kind in (…))`) :
+
+| Valeur en base | Libellé affiché | Quand l'utiliser |
+|---|---|---|
+| `etml` | **Activité ETML** | Cours, permanence, réunion planifiée à l'école |
+| `absence` | **Absence** | Maladie, congé, rendez-vous : journée ou bloc non travaillé |
+| `imprevu` | **Imprévu** | Panne, urgence, intervention non prévue — la valeur par défaut |
+| `autre` | **Autre** | Tout ce qui ne rentre pas ailleurs |
+
+Une nouvelle ligne de événement arrive en `imprévu` avec `0 min` de temps perdu : c'est le cas le plus fréquent, à toi de choisir un autre type si besoin.
+
+Le type est écrit tel quel dans l'export Markdown (`**Événements :**` puis `- Absence : description (−1h30)`) et dans le PDF. Il n'y a pas de type personnalisé pour les événements : la liste est fermée par la contrainte de base.
