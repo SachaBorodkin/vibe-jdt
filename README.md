@@ -121,6 +121,7 @@ Mode d'emploi complet, écran par écran : du premier projet jusqu'au commit Git
 - 37. Créer et coller le jeton GitHub
 - 38. Le jeton n'est saisi qu'une seule fois
 - 39. Committer en un clic
+- 40. Résoudre les erreurs de commit
 <!-- /toc -->
 
 ### 1. Comment lire ce manuel
@@ -655,3 +656,19 @@ Déroulement :
 Les messages sont remis à zéro quand tu changes de projet, pour ne pas confondre le résultat d'un projet avec celui d'un autre. Le même bouton existe aussi dans le panneau **Dépôt GitHub**, avec le même comportement.
 
 Le commit contient **tout** le projet (toutes ses semaines), pas seulement la semaine ouverte.
+
+### 40. Résoudre les erreurs de commit
+
+Les messages sont écrits pour être lus tels quels. Les cas courants :
+
+| Message | Cause | Solution |
+|---|---|---|
+| « Dépôt invalide : format « propriétaire/dépôt » attendu » | champ vide, espace en trop, URL d'un autre domaine | écrire `proprietaire/depot` |
+| « Renseigne un jeton GitHub… » | jeton vide | coller le jeton puis **Enregistrer** |
+| « Jeton GitHub invalide ou expiré (401) » | jeton révoqué, mal copié ou expiré | régénérer un jeton et le remplacer |
+| « Accès refusé (403) : le jeton n'a pas le droit « Contents : Read and write » » | permission manquante, dépôt non sélectionné, ou limite d'API atteinte | corriger les permissions du jeton, ou attendre une heure |
+| « Dépôt ou branche introuvable (404) » | nom de dépôt/branche erroné, ou jeton sans accès à ce dépôt | vérifier l'orthographe exacte, y compris la casse |
+| « GitHub a refusé l'écriture (409/422) : … » | le fichier a changé entre la lecture et l'écriture | relancer le commit |
+| erreur réseau / `Failed to fetch` | coupure, bloqueur de publicité ou proxy | désactiver le bloqueur pour `api.github.com` et réessayer |
+
+Un 404 à la **lecture** du fichier est normal : il signifie que `doc/jdt-<projet>.md` n'existe pas encore, et le premier commit le crée.
