@@ -65,6 +65,21 @@ export async function commitFile({ token, repo, branch = 'main', path, content, 
   }
   if (!token) throw new Error('Jeton GitHub manquant.')
 
+  // Vérifie d'abord que le jeton voit bien le dépôt : sans cela, un dépôt privé
+  // renvoie un 404 trompeur (« fichier absent ») puis un 404 à l'écriture.
+  const { res: repoRes, data: repoData } = await gh(`/repos/${target.owner}/${target.repo}`, token)
+  if (!repoRes.ok) {
+    if (repoRes.status === 404) {
+      throw new Error(
+        `Dépôt introuvable ou inaccessible avec ce jeton : « ${target.owner}/${target.repo} » (404). ` +
+          'Si le dépôt est privé, le jeton doit y avoir accès : jeton fine-grained → « Repository access » → ' +
+          `« Only select repositories » → ${target.repo} (l'accès « Public repositories » ne suffit pas) ; ` +
+          'jeton classique → scope « repo ». Vérifie aussi l\'orthographe du dépôt.',
+      )
+    }
+    throw statusError(repoRes, repoData, 'accès au dépôt')
+  }
+
   const base = `/repos/${target.owner}/${target.repo}/contents/${path
     .split('/')
     .map(encodeURIComponent)
@@ -116,7 +131,8 @@ export async function listCommits({ token, repo, branch = 'main', since, until, 
   if (!res.ok) {
     if (res.status === 404) {
       throw new Error(
-        `Dépôt ou branche introuvable (404) : vérifie « ${target.owner}/${target.repo} » et la branche « ${branch} ».`,
+        `Dépôt ou branche introuvable (404) : vérifie « ${target.owner}/${target.repo} » et la branche « ${branch} ». ` +
+          'Pour un dépôt privé, le jeton doit y avoir accès (fine-grained : « Only select repositories » ; classique : scope « repo »).',
       )
     }
     if (res.status === 409) throw new Error('Dépôt vide : aucun commit à importer.')

@@ -632,6 +632,8 @@ Procédure conseillée, en **jeton fine-grained** :
 
 Un jeton classique fonctionne aussi : [github.com/settings/tokens/new](https://github.com/settings/tokens/new) avec le seul scope `repo` (`ghp_…`). Les scopes `admin`, `delete_repo` ou `workflow` sont inutiles ici.
 
+**Dépôt privé** : un jeton fine-grained créé avec l'accès *Public repositories* ne voit pas les dépôts privés et le commit échoue en 404. Il faut *Only select repositories* → le dépôt privé (ou *All repositories*), avec **Contents : Read and write**. Un jeton classique doit avoir le scope `repo` (le scope `public_repo` ne suffit pas). Le commit vérifie d'abord l'accès au dépôt et affiche un message dédié si le jeton ne le voit pas.
+
 Le jeton n'a pas besoin d'être ressaisi pour chaque projet : il est enregistré une seule fois par compte (voir le chapitre suivant).
 
 ### 38. Le jeton n'est saisi qu'une seule fois
@@ -673,7 +675,8 @@ Les messages sont écrits pour être lus tels quels. Les cas courants :
 | « Renseigne un jeton GitHub… » | jeton vide | coller le jeton puis **Enregistrer** |
 | « Jeton GitHub invalide ou expiré (401) » | jeton révoqué, mal copié ou expiré | régénérer un jeton et le remplacer |
 | « Accès refusé (403) : le jeton n'a pas le droit « Contents : Read and write » » | permission manquante, dépôt non sélectionné, ou limite d'API atteinte | corriger les permissions du jeton, ou attendre une heure |
-| « Dépôt ou branche introuvable (404) » | nom de dépôt/branche erroné, ou jeton sans accès à ce dépôt | vérifier l'orthographe exacte, y compris la casse |
+| « Dépôt introuvable ou inaccessible avec ce jeton… (404) » | dépôt privé non sélectionné dans le jeton, ou nom erroné | jeton fine-grained : *Only select repositories* → ce dépôt, **Contents : Read and write** ; jeton classique : scope `repo`. Vérifier aussi l'orthographe et la casse du dépôt |
+| « Dépôt ou branche introuvable (404) » | nom de dépôt/branche erroné, ou jeton sans accès à ce dépôt privé | vérifier l'orthographe exacte, y compris la casse, et l'accès du jeton |
 | « GitHub a refusé l'écriture (409/422) : … » | le fichier a changé entre la lecture et l'écriture | relancer le commit |
 | erreur réseau / `Failed to fetch` | coupure, bloqueur de publicité ou proxy | désactiver le bloqueur pour `api.github.com` et réessayer |
 
