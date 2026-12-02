@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useJournal } from '../composables/useJournal'
-import { fmtMin, fmtTotal, kindClass, sumEntries, weekNumbers, weekTitle } from '../lib/format'
+import { fmt, fmtMin, fmtTotal, kindClass, sumEntries, weekNumbers, weekTitle } from '../lib/format'
 
 const j = useJournal()
 
@@ -44,6 +44,12 @@ const maxType = computed(() => Math.max(1, ...types.value.map((t) => t.minutes))
 function pct(value, max) {
   return `${Math.round((value / max) * 100)}%`
 }
+
+// Hauteur des barres en pixels : lisibles même quand le conteneur n'a pas de hauteur fixe.
+const CHART_PX = 120
+function barHeight(value) {
+  return `${Math.max(2, Math.round((value / maxWeek.value) * CHART_PX))}px`
+}
 </script>
 
 <template>
@@ -69,8 +75,9 @@ function pct(value, max) {
       <div class="panel">
         <h3>Heures par semaine</h3>
         <div class="bars">
-          <div v-for="w in perWeek" :key="w.id" class="bar-col" :title="w.title + ' — ' + fmtMin(w.total)">
-            <div class="bar" :style="{ height: pct(w.total, maxWeek) + '%' }"></div>
+          <div v-for="w in perWeek" :key="w.id" class="bar-col" :title="w.title + ' — ' + fmt(w.total)">
+            <span class="bar-val">{{ fmt(w.total) }}</span>
+            <div class="bar" :style="{ height: barHeight(w.total) }"></div>
             <small>{{ w.label }}</small>
           </div>
         </div>
