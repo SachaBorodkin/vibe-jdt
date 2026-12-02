@@ -373,3 +373,7 @@ tr.flash > td { animation: flashrow 1.9s ease-out; }
 .holiday-row:first-of-type { border-top: none; }
 .holiday-row .icon { margin-left: auto; }
 .holiday-line { display: inline-flex; align-items: center; gap: 6px; color: var(--warn); margin: 6px 0 0; }
+
+/* Pied de page : copyright et contact pour les bugs */
+.site-foot { margin-top: 30px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.site-foot a { color: var(--accent); }

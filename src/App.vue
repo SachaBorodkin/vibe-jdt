@@ -36,6 +36,7 @@ const commitUrl = ref('')
 const view = ref('week')
 const modal = ref('')
 const { notify } = useToast()
+const year = new Date().getFullYear()
 
 onMounted(async () => {
   if (!configured) {
@@ -332,6 +333,14 @@ JDT_SUPABASE_ANON_KEY=…</pre>
       <WeekView v-else-if="selectedWeek" :key="selectedWeek.id" :week="selectedWeek" />
       <div v-else-if="!j.loading.value && !j.project.value" class="center-msg muted">Crée ton premier projet pour commencer.</div>
       <div v-else-if="!j.loading.value" class="center-msg muted">Crée ou sélectionne une semaine.</div>
+
+      <footer class="site-foot no-print">
+        <span>© {{ year }} Journal de travail</span>
+        <span>
+          Un bug ? Signale-le à
+          <a href="mailto:oleksandr.borodkin@eduvaud.ch">oleksandr.borodkin@eduvaud.ch</a>
+        </span>
+      </footer>
     </main>
 
     <CheckPanel v-if="modal === 'check'" :week-id="selectedWeek?.id || ''" @close="modal = ''" @goto="goto" />
