@@ -1,44 +1,65 @@
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { configured, supabase } from './supabaseClient'
-import { useJournal } from './composables/useJournal'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { configWarning, configured, supabase } from './supabaseClient'
+import { useRapports } from './composables/useRapports'
+import { useToast } from './composables/useToast'
 import AuthForm from './components/AuthForm.vue'
-import WeekView from './components/WeekView.vue'
 import GitHubPanel from './components/GitHubPanel.vue'
 import Icon from './components/Icon.vue'
-import DateField from './components/DateField.vue'
-import HolidaysPanel from './components/HolidaysPanel.vue'
-import { buildMarkdown, fmtDate, fmtMin, mondayOf, slugify, sumEntries, toISO, weekNumbers, weekTitle } from './lib/format'
-import { parseRepo } from './lib/github'
-import { commitJdt, readStoredToken } from './lib/jdtCommit'
-import { downloadPdf } from './lib/pdf'
-import CheckPanel from './components/CheckPanel.vue'
-import SearchPanel from './components/SearchPanel.vue'
-import StatsView from './components/StatsView.vue'
-import CommitImport from './components/CommitImport.vue'
+import MarkdownView from './components/MarkdownView.vue'
+import MetaForm from './components/MetaForm.vue'
+import Modal from './components/Modal.vue'
+import PlanPanel from './components/PlanPanel.vue'
 import ToastHost from './components/ToastHost.vue'
-import { auditWeeks, countIssues } from './lib/checks'
-import { flashDay, flashEntry } from './lib/highlight'
-import { useToast } from './composables/useToast'
+import VersionsPanel from './components/VersionsPanel.vue'
+import { fileName, parseDocument, serializeRapport } from './lib/document'
+import { fmtInt, fmtTime, slugify } from './lib/format'
+import { renderMarkdown } from './lib/markdown'
+import { analysis, buildTemplate, countWords } from './lib/plan'
 
-const j = useJournal()
+const j = useRapports()
+const { rapports, currentId, current, loading, error, saving, savedAt } = j
+const { notify } = useToast()
+
 const session = ref(null)
 const ready = ref(false)
-const selectedId = ref(null)
-const newDate = ref(toISO(mondayOf()))
-const newLabel = ref('')
-const newProject = ref('')
-const addingProject = ref(false)
-const commitBusy = ref(false)
-const commitMsg = ref('')
-const commitErr = ref('')
-const commitUrl = ref('')
-const view = ref('week')
+const view = ref('edit')
 const modal = ref('')
-const { notify } = useToast()
+const split = ref(true)
+const editor = ref(null)
+const fileInput = ref(null)
+const newTitle = ref('')
+const dirty = ref(false)
+const deferred = ref('')
+
+let saveTimer = null
+let deferTimer = null
+let metaTimer = null
+let metaPending = {}
+let pendingSave = false
+
 const year = new Date().getFullYear()
 
+const rendered = computed(() => renderMarkdown(deferred.value))
+const plan = computed(() => analysis(deferred.value))
+const hasContent = computed(() => Boolean(current.value?.content?.trim()))
+const wordsLabel = computed(() => `${fmtInt(countWords(current.value?.content || ''))} mots`)
+const saveLabel = computed(() => {
+  if (!current.value) return ''
+  if (dirty.value) return 'Non enregistré'
+  if (saving.value) return 'Enregistrement…'
+  if (savedAt.value) return `Enregistré à ${fmtTime(savedAt.value)}`
+  return 'À jour'
+})
+
+function onBeforeUnload(e) {
+  if (!dirty.value) return
+  e.preventDefault()
+  e.returnValue = ''
+}
+
 onMounted(async () => {
+  window.addEventListener('beforeunload', onBeforeUnload)
   if (!configured) {
     ready.value = true
     return
@@ -51,163 +72,310 @@ onMounted(async () => {
   })
 })
 
+onBeforeUnmount(() => {
+  window.removeEventListener('beforeunload', onBeforeUnload)
+  clearTimeout(saveTimer)
+  clearTimeout(deferTimer)
+})
+
 watch(
   () => session.value?.user?.id,
   async (id) => {
-    if (id) {
-      await j.loadAll()
-    } else {
-      j.reset()
-    }
+    if (id) await j.loadAll()
+    else j.reset()
   },
 )
 
-// Changement de projet : on ouvre sa semaine la plus récente
 watch(
-  () => j.projectId.value,
+  () => current.value?.id,
   () => {
-    selectedId.value = j.weeks.value[0]?.id ?? null
-    commitMsg.value = ''
-    commitErr.value = ''
-    commitUrl.value = ''
+    clearTimeout(saveTimer)
+    clearTimeout(deferTimer)
+    dirty.value = false
+    deferred.value = current.value?.content || ''
   },
 )
 
-const projectName = computed(() => j.project.value?.name || 'Journal de travail')
-const slug = computed(() => slugify(projectName.value))
+/* ---------- Enregistrement ---------- */
 
-/* Commit JDT depuis la barre latérale : visible seulement si un dépôt et un jeton sont disponibles. */
-const githubReady = computed(
-  () => Boolean(parseRepo(j.project.value?.github_repo) && (j.githubToken.value || readStoredToken()).trim()),
-)
-
-/* Contrôle de conformité : bloque l'export commité tant que des points essentiels manquent. */
-const auditOptions = computed(() => ({
-  holidays: j.holidays.value.map((h) => h.date),
-  start: j.project.value?.start_date || '',
-  end: j.project.value?.end_date || '',
-}))
-const projectIssues = computed(() => auditWeeks(j.weeks.value, j.entries.value, auditOptions.value))
-const blocking = computed(() => countIssues(projectIssues.value).blocking)
-
-/** Ouvre une semaine et met la ligne visée en évidence (recherche, vérification). */
-async function goto(target) {
-  if (target?.weekId) selectedId.value = target.weekId
-  view.value = 'week'
-  modal.value = ''
-  await nextTick()
-  const run = () => (target?.entryId ? flashEntry(target.entryId) : flashDay(target?.date))
-  if (!run()) setTimeout(() => run(), 80)
+function onEdit(value) {
+  const rapport = current.value
+  if (!rapport) return
+  rapport.content = value
+  dirty.value = true
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(flush, 1200)
+  clearTimeout(deferTimer)
+  deferTimer = setTimeout(() => (deferred.value = value), 250)
 }
 
-function onImported(n) {
-  modal.value = ''
-  notify(`${n} tâche(s) importée(s) depuis GitHub.`)
-}
-
-/** Période travaillée du projet : les jours hors de ces bornes ne sont pas exigés. */
-function setPeriod(key, iso) {
-  const p = j.project.value
-  if (p) j.updateProject(p.id, { [key]: iso || null })
-}
-
-function clearPeriod() {
-  const p = j.project.value
-  if (p) j.updateProject(p.id, { start_date: null, end_date: null })
-}
-
-async function commitJournal() {
-  const p = j.project.value
-  if (!p || commitBusy.value) return
-  commitMsg.value = ''
-  commitErr.value = ''
-  commitUrl.value = ''
-  commitBusy.value = true
-  try {
-    const res = await commitJdt({
-      repo: p.github_repo,
-      branch: p.github_branch,
-      token: j.githubToken.value || readStoredToken(),
-      projectName: projectName.value,
-      weeks: j.weeks.value,
-      entries: j.entries.value,
-      events: j.events.value,
-    })
-    commitUrl.value = res.commitUrl
-    commitMsg.value = `Journal commité dans ${res.path}.`
-  } catch (e) {
-    commitErr.value = e?.message || String(e)
-  } finally {
-    commitBusy.value = false
-  }
-}
-
-function projectStats(id) {
-  const ids = new Set(j.allWeeks.value.filter((w) => w.project_id === id).map((w) => w.id))
-  return sumEntries(j.allEntries.value.filter((e) => ids.has(e.week_id))).total
-}
-
-async function createProject() {
-  const name = newProject.value.trim()
-  if (!name) return
-  if (await j.addProject(name)) {
-    newProject.value = ''
-    addingProject.value = false
-  }
-}
-
-function renameProject() {
-  const name = prompt('Nom du projet', j.project.value.name)
-  if (name && name.trim()) j.updateProject(j.project.value.id, { name: name.trim() })
-}
-
-function removeProject() {
-  const p = j.project.value
-  if (confirm(`Supprimer le projet « ${p.name} » avec TOUTES ses semaines, tâches et événements ? Cette action est irréversible.`)) {
-    j.deleteProject(p.id)
-  }
-}
-
-const selectedWeek = computed(() => j.weeks.value.find((w) => w.id === selectedId.value))
-const projectTotal = computed(() => sumEntries(j.entries.value))
-const numbers = computed(() => weekNumbers(j.weeks.value))
-
-function weekTotal(id) {
-  return sumEntries(j.entries.value.filter((e) => e.week_id === id)).total
-}
-
-async function createWeek() {
-  if (!newDate.value) return
-  const start = toISO(mondayOf(new Date(newDate.value + 'T00:00:00')))
-  if (j.weeks.value.some((w) => w.start_date === start)) {
-    j.error.value = `La semaine du ${fmtDate(start)} existe déjà.`
-    selectedId.value = j.weeks.value.find((w) => w.start_date === start).id
+async function flush() {
+  const rapport = current.value
+  if (!rapport || !dirty.value) return
+  if (saving.value) {
+    pendingSave = true
     return
   }
-  const w = await j.addWeek(start, newLabel.value.trim())
-  if (w) {
-    selectedId.value = w.id
-    newLabel.value = ''
+  clearTimeout(saveTimer)
+  const id = rapport.id
+  const content = rapport.content || ''
+  dirty.value = false
+  const ok = await j.saveContent(id, content)
+  if (pendingSave) {
+    pendingSave = false
+    if (dirty.value) flush()
+  }
+  if (!ok) notify("L'enregistrement a échoué : vérifie ta connexion, puis réessaie.")
+}
+
+async function selectRapport(id) {
+  if (id === currentId.value) return
+  await settle()
+  await flush()
+  await settle()
+  j.select(id)
+}
+
+/** Attend la fin d'un enregistrement en cours (avant de changer de rapport). */
+async function settle() {
+  for (let i = 0; i < 25 && saving.value; i++) await new Promise((resolve) => setTimeout(resolve, 100))
+}
+
+/* ---------- Métadonnées de la page de garde ---------- */
+
+function onPatch(fields) {
+  const rapport = current.value
+  if (!rapport) return
+  Object.assign(rapport, fields)
+  metaPending = { ...metaPending, ...fields }
+  clearTimeout(metaTimer)
+  metaTimer = setTimeout(() => {
+    const payload = metaPending
+    metaPending = {}
+    j.patch(rapport.id, payload)
+  }, 500)
+}
+
+/* ---------- Rapports ---------- */
+
+function openNew() {
+  newTitle.value = ''
+  modal.value = 'new'
+}
+
+async function createRapport(withPlan) {
+  const rapport = await j.create(newTitle.value.trim() || 'Nouveau rapport')
+  if (!rapport) return
+  if (withPlan) {
+    const content = buildTemplate()
+    rapport.content = content
+    await j.saveContent(rapport.id, content)
+    deferred.value = content
+  }
+  dirty.value = false
+  modal.value = ''
+  newTitle.value = ''
+  view.value = 'edit'
+  nextTick(() => editor.value?.focus())
+}
+
+async function removeRapport() {
+  const rapport = current.value
+  if (!rapport) return
+  if (!confirm(`Supprimer « ${rapport.title || 'Sans titre'} » et toutes ses versions ? Cette action est irréversible.`)) return
+  if (await j.remove(rapport.id)) notify('Rapport supprimé.')
+}
+
+function insertTemplate() {
+  const rapport = current.value
+  if (!rapport) return
+  if (rapport.content.trim() && !confirm('Le document contient déjà du texte. Le remplacer par le plan type ETML ?')) return
+  clearTimeout(saveTimer)
+  clearTimeout(deferTimer)
+  rapport.content = buildTemplate()
+  deferred.value = rapport.content
+  dirty.value = true
+  flush()
+  notify('Plan type ETML inséré.')
+}
+
+/* ---------- Édition Markdown ---------- */
+
+function applyEdit(next, caretStart, caretEnd = caretStart) {
+  const el = editor.value
+  onEdit(next)
+  if (!el) return
+  nextTick(() => {
+    el.focus()
+    el.setSelectionRange(caretStart, caretEnd)
+  })
+}
+
+function wrap(before, after = before, placeholder = 'texte') {
+  const el = editor.value
+  const rapport = current.value
+  if (!el || !rapport) return
+  const start = el.selectionStart
+  const end = el.selectionEnd
+  const selected = rapport.content.slice(start, end) || placeholder
+  applyEdit(rapport.content.slice(0, start) + before + selected + after + rapport.content.slice(end), start + before.length, start + before.length + selected.length)
+}
+
+function prefixLines(prefix, numbered = false) {
+  const el = editor.value
+  const rapport = current.value
+  if (!el || !rapport) return
+  const caret = el.selectionStart
+  const start = rapport.content.lastIndexOf('\n', Math.max(0, caret - 1)) + 1
+  let end = rapport.content.indexOf('\n', el.selectionEnd)
+  if (end === -1) end = rapport.content.length
+  const lines = rapport.content.slice(start, end).split('\n')
+  const numberedLine = (line) => /^\s*\d+\.\s/.test(line)
+  const allPrefixed = lines.every((line) => (numbered ? numberedLine(line) : line.startsWith(prefix)))
+  const out = lines
+    .map((line, i) => {
+      if (allPrefixed) return numbered ? line.replace(/^\s*\d+\.\s/, '') : line.slice(prefix.length)
+      return (numbered ? `${i + 1}. ` : prefix) + line
+    })
+    .join('\n')
+  applyEdit(rapport.content.slice(0, start) + out + rapport.content.slice(end), start, start + out.length)
+}
+
+function insertHeading(level) {
+  const el = editor.value
+  const rapport = current.value
+  if (!el || !rapport) return
+  const start = rapport.content.lastIndexOf('\n', Math.max(0, el.selectionStart - 1)) + 1
+  let end = rapport.content.indexOf('\n', el.selectionEnd)
+  if (end === -1) end = rapport.content.length
+  const text = rapport.content.slice(start, end).replace(/^\s*#{1,6}\s+/, '')
+  const hashes = `${'#'.repeat(level)} `
+  applyEdit(
+    rapport.content.slice(0, start) + hashes + text + rapport.content.slice(end),
+    start + hashes.length,
+    start + hashes.length + text.length,
+  )
+}
+
+function insertBlock(text) {
+  const el = editor.value
+  const rapport = current.value
+  if (!el || !rapport) return
+  const before = rapport.content.slice(0, el.selectionStart)
+  const after = rapport.content.slice(el.selectionEnd)
+  const lead = !before ? '' : before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n'
+  const trail = after && !after.startsWith('\n') ? '\n' : ''
+  applyEdit(before + lead + text + trail + after, before.length + lead.length + text.length)
+}
+
+function onKeydown(e) {
+  if (e.key === 'Tab') {
+    e.preventDefault()
+    const el = editor.value
+    const rapport = current.value
+    if (!el || !rapport) return
+    const start = el.selectionStart
+    applyEdit(rapport.content.slice(0, start) + '  ' + rapport.content.slice(el.selectionEnd), start + 2)
+    return
+  }
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return
+  const key = e.key.toLowerCase()
+  if (key === 'b') {
+    e.preventDefault()
+    wrap('**', '**', 'gras')
+  } else if (key === 'i') {
+    e.preventDefault()
+    wrap('*', '*', 'italique')
+  } else if (key === 'k') {
+    e.preventDefault()
+    wrap('[', '](https://exemple.ch)', 'libellé du lien')
+  } else if (key === 'e') {
+    e.preventDefault()
+    wrap('`', '`', 'code')
+  } else if (key === 's') {
+    e.preventDefault()
+    flush()
   }
 }
 
-function exportMarkdown() {
-  const md = buildMarkdown(j.weeks.value, j.entries.value, j.events.value, projectName.value)
-  const url = URL.createObjectURL(new Blob([md], { type: 'text/markdown;charset=utf-8' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `jdt-${slug.value}-${toISO(new Date())}.md`
-  a.click()
-  URL.revokeObjectURL(url)
+/* ---------- Navigation dans le plan ---------- */
+
+function gotoSection(section) {
+  const rapport = current.value
+  if (!rapport) return
+  const lines = rapport.content.split('\n')
+  const re = new RegExp(`^\\s*#{1,6}\\s*${section.n.replace(/\./g, '\\.')}(?![\\d.])`)
+  const index = lines.findIndex((line) => re.test(line))
+  view.value = 'edit'
+  nextTick(() => {
+    const el = editor.value
+    if (!el) return
+    if (index < 0) {
+      el.focus()
+      return
+    }
+    let offset = 0
+    for (let i = 0; i < index; i++) offset += lines[i].length + 1
+    el.focus()
+    el.setSelectionRange(offset, offset + lines[index].length)
+    el.scrollTop = Math.max(0, offset * (el.scrollHeight / Math.max(1, rapport.content.length)) - 60)
+  })
 }
 
-function exportPdf(all) {
-  const list = all ? j.weeks.value : [selectedWeek.value]
-  const name = all
-    ? `jdt-${slug.value}-${toISO(new Date())}.pdf`
-    : `jdt-${slug.value}-semaine-${selectedWeek.value.start_date}.pdf`
-  downloadPdf(list, j.entries.value, j.events.value, name, j.weeks.value, projectName.value)
+/* ---------- Fichiers ---------- */
+
+function exportMd() {
+  const rapport = current.value
+  if (!rapport) return
+  const url = URL.createObjectURL(new Blob([serializeRapport(rapport)], { type: 'text/markdown;charset=utf-8' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName(rapport)
+  link.click()
+  URL.revokeObjectURL(url)
+  notify(`Fichier ${slugify(rapport.title)}.md exporté.`)
 }
+
+async function copyMd() {
+  const rapport = current.value
+  if (!rapport) return
+  try {
+    await navigator.clipboard.writeText(serializeRapport(rapport))
+    notify('Markdown copié dans le presse-papiers.')
+  } catch {
+    notify('Copie impossible : le navigateur bloque le presse-papiers.')
+  }
+}
+
+function pickFile() {
+  fileInput.value?.click()
+}
+
+async function onFile(event) {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  const rapport = current.value
+  if (!file || !rapport) return
+  const text = await file.text()
+  if (!confirm(`Remplacer le contenu de « ${rapport.title || 'Sans titre'} » par « ${file.name} » ?`)) return
+  const { meta, content } = parseDocument(text)
+  clearTimeout(saveTimer)
+  clearTimeout(deferTimer)
+  Object.assign(rapport, meta)
+  rapport.content = content
+  deferred.value = content
+  dirty.value = false
+  if (await j.patch(rapport.id, { ...meta, content })) notify(`« ${file.name} » importé.`)
+}
+
+async function printDoc() {
+  if (!current.value) return
+  await flush()
+  view.value = 'read'
+  await nextTick()
+  setTimeout(() => window.print(), 80)
+}
+
 const signOut = () => supabase.auth.signOut()
 </script>
 
@@ -218,9 +386,12 @@ const signOut = () => supabase.auth.signOut()
     <div class="card auth">
       <h1>Configuration requise</h1>
       <p>Crée un fichier <code>.env</code> à la racine (voir <code>.env.example</code>) avec :</p>
-      <pre>JDT_SUPABASE_URL=…
-JDT_SUPABASE_ANON_KEY=…</pre>
-      <p>Puis exécute <code>supabase/schema.sql</code> (ou <code>migration_projects.sql</code> si tu as déjà des données) dans le SQL Editor de Supabase et relance <code>npm run dev</code>.</p>
+      <pre>VITE_SUPABASE_URL=…
+VITE_SUPABASE_ANON_KEY=…</pre>
+      <p>
+        Puis exécute <code>supabase/schema.sql</code> dans le SQL Editor de Supabase et relance
+        <code>npm run dev</code>. Sur Vercel, ces deux variables se définissent dans les réglages du projet.
+      </p>
     </div>
   </div>
 
@@ -228,114 +399,155 @@ JDT_SUPABASE_ANON_KEY=…</pre>
 
   <div v-else class="layout">
     <aside class="sidebar no-print">
-      <h1>Journal de travail</h1>
+      <p class="brand"><Icon name="book" size="18" /> Rapport de projet</p>
 
-      <div class="projects">
-        <label class="proj-label">Projet</label>
-        <div v-if="j.projects.value.length" class="proj-row">
-          <select :value="j.projectId.value" @change="j.selectProject($event.target.value)">
-            <option v-for="p in j.projects.value" :key="p.id" :value="p.id">
-              {{ p.name }} · {{ fmtMin(projectStats(p.id)) }}
-            </option>
-          </select>
-          <button class="icon" title="Renommer le projet" aria-label="Renommer le projet" @click="renameProject"><Icon name="pencil" /></button>
-          <button class="icon danger" title="Supprimer le projet" aria-label="Supprimer le projet" @click="removeProject"><Icon name="trash" /></button>
-        </div>
-        <form v-if="addingProject || !j.projects.value.length" class="proj-row" @submit.prevent="createProject">
-          <input v-model="newProject" placeholder="Nom du projet" required autofocus />
-          <button class="primary">OK</button>
-          <button v-if="j.projects.value.length" type="button" class="icon" title="Annuler" aria-label="Annuler" @click="addingProject = false"><Icon name="x" /></button>
-        </form>
-        <button v-else class="ghost" @click="addingProject = true">+ Nouveau projet</button>
-      </div>
+      <button class="primary" @click="openNew"><Icon name="plus" size="15" /> Nouveau rapport</button>
 
-      <details v-if="j.project.value" class="period">
-        <summary>Période du projet</summary>
-        <label>
-          Début
-          <DateField :model-value="j.project.value.start_date || ''" @update:model-value="setPeriod('start_date', $event)" />
-        </label>
-        <label>
-          Fin
-          <DateField :model-value="j.project.value.end_date || ''" @update:model-value="setPeriod('end_date', $event)" />
-        </label>
-        <p class="muted small">Les jours hors de cette période ne sont pas comptés comme manquants.</p>
-        <button v-if="j.project.value.start_date || j.project.value.end_date" class="ghost" @click="clearPeriod">
-          Effacer la période
-        </button>
-      </details>
-
-      <form v-if="j.project.value" class="new-week" @submit.prevent="createWeek">
-        <label>Nouvelle semaine<input v-model="newDate" type="date" required /></label>
-        <input v-model="newLabel" placeholder="Titre (optionnel)" />
-        <button class="primary">+ Créer le dossier</button>
-      </form>
-
-      <nav v-if="j.project.value">
+      <nav class="docs" aria-label="Rapports">
         <button
-          v-for="w in j.weeks.value"
-          :key="w.id"
-          class="folder"
-          :class="{ active: w.id === selectedId }"
-          @click="selectedId = w.id"
+          v-for="r in rapports"
+          :key="r.id"
+          class="doc-item"
+          :class="{ active: r.id === currentId }"
+          @click="selectRapport(r.id)"
         >
-          <span class="folder-name"><Icon name="folder" size="15" /> {{ weekTitle(w, numbers.get(w.id)) }}</span>
-          <span class="folder-total">{{ fmtMin(weekTotal(w.id)) }}</span>
+          <span class="doc-name"><Icon name="file" size="15" /> {{ r.title || 'Sans titre' }}</span>
+          <span class="doc-meta">{{ fmtInt(countWords(r.content)) }} mots</span>
         </button>
-        <p v-if="!j.weeks.value.length" class="muted small">Aucune semaine pour l'instant.</p>
+        <p v-if="!rapports.length && !loading" class="muted small">Aucun rapport pour l'instant.</p>
       </nav>
 
-      <div v-if="j.project.value" class="side-foot">
-        <div class="stat accent"><span>Total « {{ projectName }} »</span><strong>{{ fmtMin(projectTotal.total) }}</strong></div>
-        <button @click="exportMarkdown">Exporter (Markdown)</button>
-        <button :disabled="!selectedWeek" @click="exportPdf(false)">Télécharger PDF (semaine)</button>
-        <button :disabled="!j.weeks.value.length" @click="exportPdf(true)">Télécharger PDF (tout le projet)</button>
-
-        <div class="tools">
-          <button class="ghost" @click="modal = 'search'">Rechercher</button>
-          <button class="ghost" @click="modal = 'check'">
-            Vérifier
-            <span v-if="blocking" class="badge">{{ blocking }}</span>
-          </button>
-          <button class="ghost" @click="modal = 'holidays'">Jours fériés</button>
-          <button v-if="githubReady" class="ghost" :disabled="!selectedWeek" @click="modal = 'import'">
-            Importer les commits
-          </button>
+      <div v-if="current" class="doc-actions">
+        <div class="stat">
+          <span>Plan type ETML</span>
+          <strong>{{ plan.progress }} %</strong>
         </div>
-
-        <template v-if="githubReady">
-          <button class="primary" :disabled="commitBusy || blocking" @click="commitJournal">
-            {{ commitBusy ? 'Commit en cours…' : 'Commit JDT dans le repo sous doc/' }}
-          </button>
-          <p v-if="blocking && !commitErr" class="warn-text small">
-            {{ blocking }} point(s) bloquant(s) : vérifie le journal avant de commiter.
-          </p>
-          <p v-if="commitErr" class="error small">{{ commitErr }}</p>
-          <p v-if="commitMsg" class="ok small">
-            {{ commitMsg }}
-            <a v-if="commitUrl" :href="commitUrl" target="_blank" rel="noopener" class="ext">voir le commit ↗</a>
-          </p>
-        </template>
-        <GitHubPanel />
+        <button @click="exportMd"><Icon name="download" size="15" /> Exporter le .md</button>
+        <button @click="pickFile"><Icon name="upload" size="15" /> Importer un .md</button>
+        <button @click="copyMd"><Icon name="copy" size="15" /> Copier le Markdown</button>
+        <button @click="printDoc"><Icon name="printer" size="15" /> Imprimer / PDF</button>
+        <div class="tools">
+          <button class="ghost" @click="modal = 'versions'"><Icon name="history" size="14" /> Versions</button>
+          <button class="ghost" @click="modal = 'github'"><Icon name="github" size="14" /> Dépôt</button>
+        </div>
+        <button v-if="!hasContent" class="ghost" @click="insertTemplate">Insérer le plan type ETML</button>
+        <button class="ghost danger" @click="removeRapport"><Icon name="trash" size="14" /> Supprimer ce rapport</button>
         <button class="ghost" @click="signOut">Déconnexion</button>
       </div>
+
+      <input
+        ref="fileInput"
+        class="hidden-input"
+        type="file"
+        accept=".md,.markdown,text/markdown,text/plain"
+        @change="onFile"
+      />
     </aside>
 
     <main class="main">
-      <p v-if="j.error.value" class="error banner">{{ j.error.value }}</p>
-      <p v-if="j.loading.value" class="muted">Chargement…</p>
-      <h1 v-if="j.project.value" class="project-title">{{ projectName }}</h1>
-      <div v-if="j.project.value && !j.loading.value" class="main-tabs no-print">
-        <button :class="{ active: view === 'week' }" @click="view = 'week'">Semaine</button>
-        <button :class="{ active: view === 'stats' }" @click="view = 'stats'">Statistiques</button>
+      <p v-if="configWarning" class="warn banner">{{ configWarning }}</p>
+      <p v-if="error" class="error banner">{{ error }}</p>
+
+      <template v-if="current">
+        <header class="doc-head">
+          <div class="doc-head-main">
+            <p class="eyebrow">Rapport de projet</p>
+            <h2 class="doc-title">{{ current.title || 'Sans titre' }}</h2>
+            <p class="doc-sub">
+              {{ wordsLabel }} · {{ plan.done }}/{{ plan.total }} sections rédigées
+            </p>
+          </div>
+          <div class="head-actions no-print">
+            <span class="save-state" :class="{ dirty }">{{ saveLabel }}</span>
+            <button @click="printDoc"><Icon name="printer" size="15" /> PDF</button>
+            <button class="primary" @click="modal = 'github'"><Icon name="github" size="15" /> Committer</button>
+          </div>
+        </header>
+
+        <details class="meta-panel no-print">
+          <summary><Icon name="pencil" size="14" /> Page de titre (auteur, classe, lieu, durée…)</summary>
+          <MetaForm :rapport="current" @patch="onPatch" />
+        </details>
+
+        <div class="main-tabs no-print">
+          <button :class="{ active: view === 'edit' }" @click="view = 'edit'">Éditeur</button>
+          <button :class="{ active: view === 'read' }" @click="view = 'read'">Aperçu</button>
+          <button :class="{ active: view === 'plan' }" @click="view = 'plan'">
+            Plan
+            <span v-if="plan.issues" class="badge">{{ plan.issues }}</span>
+          </button>
+        </div>
+
+        <section v-if="view === 'edit'" class="editor-wrap" :class="{ split }">
+          <div class="pane editor-pane">
+            <div class="toolbar no-print" role="toolbar" aria-label="Mise en forme Markdown">
+              <button type="button" title="Titre de chapitre (H1)" @click="insertHeading(1)">H1</button>
+              <button type="button" title="Sous-titre (H2)" @click="insertHeading(2)">H2</button>
+              <span class="sep" />
+              <button type="button" title="Gras (Ctrl+B)" @click="wrap('**', '**', 'gras')"><strong>B</strong></button>
+              <button type="button" title="Italique (Ctrl+I)" @click="wrap('*', '*', 'italique')"><em>Ital</em></button>
+              <button type="button" title="Barré" @click="wrap('~~', '~~', 'barré')"><s>S</s></button>
+              <button type="button" title="Code (Ctrl+E)" @click="wrap('`', '`', 'code')">code</button>
+              <span class="sep" />
+              <button type="button" title="Liste à puces" @click="prefixLines('- ')">• Liste</button>
+              <button type="button" title="Liste numérotée" @click="prefixLines('', true)">1. Liste</button>
+              <button type="button" title="Citation" @click="prefixLines('> ')">Citation</button>
+              <span class="sep" />
+              <button type="button" title="Lien (Ctrl+K)" @click="wrap('[', '](https://exemple.ch)', 'libellé du lien')">Lien</button>
+              <button type="button" title="Image" @click="insertBlock('![Description de l’image](https://exemple.ch/image.png)')">Image</button>
+              <button
+                type="button"
+                title="Tableau"
+                @click="insertBlock('| Élément | Description |\n|---|---|\n|  |  |')"
+              >
+                Tableau
+              </button>
+              <button type="button" title="Séparateur" @click="insertBlock('---')">—</button>
+            </div>
+
+            <textarea
+              ref="editor"
+              class="md-edit"
+              spellcheck="true"
+              :value="current.content"
+              placeholder="# Mon rapport&#10;&#10;Commence par le titre du premier chapitre…"
+              aria-label="Document Markdown du rapport"
+              @input="onEdit($event.target.value)"
+              @keydown="onKeydown"
+            ></textarea>
+
+            <div class="statusbar">
+              <span>{{ wordsLabel }}</span>
+              <span>{{ fmtInt((current.content || '').length) }} caractères</span>
+              <span class="hint-keys">Ctrl+S enregistre · Tab indente</span>
+              <button class="ghost small-btn" @click="split = !split">
+                {{ split ? "Masquer l'aperçu" : "Afficher l'aperçu" }}
+              </button>
+            </div>
+          </div>
+
+          <div v-if="split" class="pane preview-pane">
+            <MarkdownView :html="rendered.html" :toc="rendered.toc" :rapport="current" :with-toc="false" />
+          </div>
+        </section>
+
+        <section v-else-if="view === 'read'" class="read-view">
+          <MarkdownView :html="rendered.html" :toc="rendered.toc" :rapport="current" />
+        </section>
+
+        <PlanPanel v-else :source="deferred" @goto="gotoSection" />
+      </template>
+
+      <div v-else-if="!loading" class="center-msg muted">
+        <div class="empty-block">
+          <Icon name="file" size="34" />
+          <p>Crée ton premier rapport pour commencer.</p>
+          <button class="primary" @click="openNew"><Icon name="plus" size="15" /> Nouveau rapport</button>
+        </div>
       </div>
-      <StatsView v-if="view === 'stats' && j.project.value" />
-      <WeekView v-else-if="selectedWeek" :key="selectedWeek.id" :week="selectedWeek" />
-      <div v-else-if="!j.loading.value && !j.project.value" class="center-msg muted">Crée ton premier projet pour commencer.</div>
-      <div v-else-if="!j.loading.value" class="center-msg muted">Crée ou sélectionne une semaine.</div>
 
       <footer class="site-foot no-print">
-        <span>© {{ year }} Journal de travail</span>
+        <span>© {{ year }} Rapport de projet</span>
         <span>
           Un bug ? Signale-le à
           <a href="mailto:oleksandr.borodkin@eduvaud.ch">oleksandr.borodkin@eduvaud.ch</a>
@@ -343,10 +555,22 @@ JDT_SUPABASE_ANON_KEY=…</pre>
       </footer>
     </main>
 
-    <CheckPanel v-if="modal === 'check'" :week-id="selectedWeek?.id || ''" @close="modal = ''" @goto="goto" />
-    <HolidaysPanel v-if="modal === 'holidays'" @close="modal = ''" />
-    <SearchPanel v-if="modal === 'search'" @close="modal = ''" @goto="goto" />
-    <CommitImport v-if="modal === 'import' && selectedWeek" :week="selectedWeek" @close="modal = ''" @done="onImported" />
+    <Modal v-if="modal === 'new'" title="Nouveau rapport" @close="modal = ''">
+      <label class="field">
+        Titre du rapport
+        <input v-model="newTitle" placeholder="Mon rapport de projet" @keydown.enter.prevent="createRapport(true)" />
+      </label>
+      <p class="muted small">
+        Le rapport est un fichier Markdown : la page de garde est en en-tête, le contenu suit. Tu pourras tout modifier.
+      </p>
+      <div class="modal-actions">
+        <button class="ghost" @click="createRapport(false)">Créer vierge</button>
+        <button class="primary" @click="createRapport(true)">Créer avec le plan type ETML</button>
+      </div>
+    </Modal>
+
+    <VersionsPanel v-if="modal === 'versions'" @close="modal = ''" @restored="deferred = $event" />
+    <GitHubPanel v-if="modal === 'github'" @close="modal = ''" />
     <ToastHost />
   </div>
 </template>

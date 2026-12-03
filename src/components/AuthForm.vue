@@ -29,8 +29,10 @@ async function submit() {
 <template>
   <div class="auth-wrap">
     <form class="card auth" @submit.prevent="submit">
-      <h1>Journal de travail</h1>
-      <p class="muted">{{ mode === 'login' ? 'Connecte-toi pour accéder à ton journal.' : 'Crée ton compte.' }}</p>
+      <h1>Rapport de projet</h1>
+      <p class="muted">
+        {{ mode === 'login' ? 'Connecte-toi pour rédiger et retrouver tes rapports.' : 'Crée ton compte.' }}
+      </p>
       <label>E-mail<input v-model="email" type="email" required autocomplete="email" /></label>
       <label>Mot de passe<input v-model="password" type="password" required minlength="6" autocomplete="current-password" /></label>
       <p v-if="err" class="error">{{ err }}</p>
@@ -39,6 +41,7 @@ async function submit() {
       <button type="button" class="link" @click="mode = mode === 'login' ? 'signup' : 'login'">
         {{ mode === 'login' ? 'Pas de compte ? Inscris-toi' : 'Déjà un compte ? Connecte-toi' }}
       </button>
+      <p class="small muted">Même compte Supabase que le journal de travail.</p>
     </form>
   </div>
 </template>

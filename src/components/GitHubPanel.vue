@@ -1,120 +1,40 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
-import { useJournal } from '../composables/useJournal'
+import { computed, ref } from 'vue'
+import Modal from './Modal.vue'
+import { useRapports } from '../composables/useRapports'
+import { commitRapport, rapportPath, readStoredToken, writeStoredToken } from '../lib/rapportCommit'
 import { parseRepo } from '../lib/github'
-import { commitJdt, jdtPath, readStoredToken, writeStoredToken } from '../lib/jdtCommit'
-import { auditWeeks, countIssues } from '../lib/checks'
 
-const j = useJournal()
-const project = j.project
+const emit = defineEmits(['close'])
+const j = useRapports()
 
-const repo = ref('')
-const branch = ref('main')
-const token = ref(j.githubToken.value || readStoredToken())
+const rapport = j.current.value
+const repo = ref(rapport?.github_repo || 'SachaBorodkin/vibe-rapport')
+const branch = ref(rapport?.github_branch || 'main')
+const token = ref(readStoredToken())
 const busy = ref(false)
-const msg = ref('')
 const err = ref('')
-const commitUrl = ref('')
+const msg = ref('')
+const url = ref('')
 
-watch(
-  () => project.value?.id,
-  () => {
-    repo.value = project.value?.github_repo || ''
-    branch.value = project.value?.github_branch || 'main'
-    msg.value = ''
-    err.value = ''
-    commitUrl.value = ''
-  },
-  { immediate: true },
-)
+const path = computed(() => rapportPath(rapport || {}))
+const repoOk = computed(() => Boolean(parseRepo(repo.value)))
 
-// Le jeton arrive avec loadAll() : on préremplit le champ dès qu'il est connu.
-watch(
-  () => j.githubToken.value,
-  (t) => {
-    if (t) token.value = t
-  },
-)
-
-const projectName = computed(() => project.value?.name || 'Journal de travail')
-const filePath = computed(() => jdtPath(projectName.value))
-const ready = computed(() => Boolean(parseRepo(repo.value) && token.value.trim()))
-
-// Mêmes règles que la barre latérale : on ne commite pas un journal non conforme.
-const blocking = computed(
-  () =>
-    countIssues(
-      auditWeeks(j.weeks.value, j.entries.value, {
-        holidays: j.holidays.value.map((h) => h.date),
-        start: j.project.value?.start_date || '',
-        end: j.project.value?.end_date || '',
-      }),
-    ).blocking,
-)
-
-async function save() {
-  msg.value = ''
+async function submit() {
+  if (!rapport || busy.value) return
   err.value = ''
-  if (!parseRepo(repo.value)) {
-    err.value = 'Dépôt invalide : format « propriétaire/dépôt » attendu (ex. SachaBorodkin/vibe-jdt).'
-    return
-  }
-  if (!project.value) return
-
-  let ok = await j.updateProject(project.value.id, {
-    github_repo: repo.value.trim(),
-    github_branch: branch.value.trim() || 'main',
-  })
-
-  const value = token.value.trim()
-  let storedToken = true
-  if (value) {
-    storedToken = await j.saveGithubToken(value)
-    if (storedToken) writeStoredToken(value)
-  }
-  if (!storedToken) err.value = j.error.value
-
-  if (ok && storedToken) {
-    msg.value = value
-      ? 'Dépôt et jeton enregistrés : le jeton est réutilisé pour tous tes projets.'
-      : 'Dépôt enregistré pour ce projet.'
-  } else if (!err.value) {
-    err.value = j.error.value
-  }
-}
-
-async function commit() {
   msg.value = ''
-  err.value = ''
-  commitUrl.value = ''
-  if (!project.value) return
-  if (!parseRepo(repo.value)) {
-    err.value = 'Dépôt invalide : format « propriétaire/dépôt » attendu (ex. SachaBorodkin/vibe-jdt).'
-    return
-  }
-  if (!token.value.trim()) {
-    err.value = 'Renseigne un jeton GitHub avec le droit « Contents : Read and write » sur ce dépôt.'
-    return
-  }
+  url.value = ''
   busy.value = true
   try {
-    const res = await commitJdt({
-      token: token.value,
-      repo: repo.value,
-      branch: branch.value,
-      projectName: projectName.value,
-      weeks: j.weeks.value,
-      entries: j.entries.value,
-      events: j.events.value,
+    const res = await commitRapport({ rapport, repo: repo.value, branch: branch.value, token: token.value })
+    writeStoredToken(token.value.trim())
+    await j.patch(rapport.id, {
+      github_repo: repo.value.trim(),
+      github_branch: branch.value.trim() || 'main',
     })
-    commitUrl.value = res.commitUrl
-    msg.value = `Journal commité dans ${res.path}.`
-
-    // Le jeton est mémorisé une seule fois pour le compte (et dans ce navigateur).
-    const value = token.value.trim()
-    if (value && value !== j.githubToken.value) {
-      if (await j.saveGithubToken(value)) writeStoredToken(value)
-    }
+    msg.value = `Rapport commité dans ${res.path}.`
+    url.value = res.commitUrl
   } catch (e) {
     err.value = e?.message || String(e)
   } finally {
@@ -124,69 +44,48 @@ async function commit() {
 </script>
 
 <template>
-  <details class="github">
-    <summary>Dépôt GitHub</summary>
-
-    <form @submit.prevent="save">
-      <label>Dépôt<input v-model="repo" placeholder="propriétaire/dépôt" autocomplete="off" /></label>
-      <label>Branche<input v-model="branch" placeholder="main" autocomplete="off" /></label>
+  <Modal title="Dépôt GitHub" @close="emit('close')">
+    <p class="muted small">
+      Le fichier <code>{{ path }}</code> est créé ou mis à jour à chaque commit : c'est le Markdown du rapport
+      (page de garde en en-tête, contenu à la suite).
+    </p>
+    <form class="github" @submit.prevent="submit">
       <label>
-        Jeton GitHub
-        <input v-model="token" type="password" placeholder="ghp_… ou github_pat_…" autocomplete="off" />
+        Dépôt (propriétaire/dépôt)
+        <input v-model="repo" placeholder="SachaBorodkin/vibe-rapport" required />
       </label>
-      <p class="muted small">
-        Le jeton est enregistré une seule fois pour ton compte et réutilisé pour tous tes projets (il reste
-        aussi copié dans ce navigateur).
+      <label>
+        Branche
+        <input v-model="branch" placeholder="main" />
+      </label>
+      <label>
+        Jeton GitHub (Contents : Read and write)
+        <input v-model="token" type="password" autocomplete="off" placeholder="ghp_… ou github_pat_…" />
+      </label>
+      <p v-if="!repoOk" class="error small">Format attendu : propriétaire/dépôt.</p>
+      <p v-if="err" class="error small">{{ err }}</p>
+      <p v-if="msg" class="ok small">
+        {{ msg }}
+        <a v-if="url" :href="url" target="_blank" rel="noopener" class="ext">voir le commit ↗</a>
       </p>
-      <button :disabled="busy">Enregistrer</button>
-
-      <details class="help">
-        <summary>Comment créer le jeton ?</summary>
-        <ol>
-          <li>
-            Ouvre
-            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="ext">
-              Fine-grained tokens → Generate new token ↗
-            </a>
-            (GitHub : Settings → Developer settings → Personal access tokens).
-          </li>
-          <li><strong>Resource owner</strong> : ton compte (ou l'organisation propriétaire du dépôt).</li>
-          <li>
-            <strong>Repository access</strong> → <em>Only select repositories</em> → le dépôt concerné (ex.
-            <code>vibe-jdt</code>).
-          </li>
-          <li>
-            <strong>Permissions</strong> → <em>Repository permissions</em> → <strong>Contents : Read and write</strong>
-            (laisse tout le reste sur « No access » ; <em>Metadata</em> passe seul en lecture).
-          </li>
-          <li><strong>Expiration</strong> : 90 jours, par exemple.</li>
-          <li>
-            <em>Generate token</em>, puis copie le <code>github_pat_…</code> (affiché une seule fois) et colle-le
-            dans le champ ci-dessus.
-          </li>
-        </ol>
-        <p class="muted small">
-          Un token classique fonctionne aussi :
-          <a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener" class="ext">
-            Tokens (classic) ↗
-          </a>
-          avec le seul scope <code>repo</code>.
-        </p>
-      </details>
+      <div class="modal-actions">
+        <button type="button" class="ghost" @click="emit('close')">Fermer</button>
+        <button class="primary" :disabled="busy || !repoOk || !token.trim()">
+          {{ busy ? 'Commit en cours…' : 'Committer le rapport' }}
+        </button>
+      </div>
     </form>
-
-    <p class="muted small">Fichier : <code>{{ filePath }}</code></p>
-    <button class="primary" :disabled="busy || !ready || blocking" @click="commit">
-      {{ busy ? 'Commit en cours…' : 'Commit JDT dans le repo sous doc/' }}
-    </button>
-    <p v-if="blocking" class="warn small">
-      {{ blocking }} point(s) bloquant(s) : ouvre « Vérifier » dans la barre latérale avant de commiter.
-    </p>
-
-    <p v-if="err" class="error small">{{ err }}</p>
-    <p v-if="msg" class="ok small">
-      {{ msg }}
-      <a v-if="commitUrl" :href="commitUrl" target="_blank" rel="noopener" class="ext">voir le commit ↗</a>
-    </p>
-  </details>
+    <details class="help">
+      <summary>Le commit échoue sur un dépôt privé ?</summary>
+      <ol>
+        <li>
+          Jeton fine-grained : <strong>Repository access → Only select repositories</strong> puis choisis ce dépôt
+          (l'accès « Public repositories » ne suffit pas).
+        </li>
+        <li>Permissions du jeton : <strong>Contents : Read and write</strong>.</li>
+        <li>Jeton classique : coche le scope <strong>repo</strong>.</li>
+        <li>Le jeton reste dans ce navigateur (stockage local), il n'est pas enregistré dans Supabase.</li>
+      </ol>
+    </details>
+  </Modal>
 </template>

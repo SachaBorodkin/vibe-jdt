@@ -3,7 +3,7 @@ import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
   plugins: [vue()],
-  // Seules les variables préfixées JDT_ sont exposées au navigateur.
-  // (Surtout pas SUPABASE_ : l'intégration Vercel y met la service_role key.)
-  envPrefix: 'JDT_',
+  // L'intégration Supabase de Vercel fournit VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY.
+  // RAPPORT_* reste accepté pour un fichier .env local sans préfixe VITE_.
+  envPrefix: ['VITE_', 'RAPPORT_'],
 })

@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Journal de travail">
-  <rect width="128" height="128" rx="18" fill="#1f2431"/>
-  <rect x="35" y="31" width="57" height="65.5" rx="7" fill="#6b7cf5"/>
-  <path d="M45.4 35.7V92.4" stroke="#1f2431" stroke-width="2.9" stroke-linecap="round"/>
-  <rect x="52.6" y="49.1" width="32.9" height="4.7" rx="2.35" fill="#f2f2f0"/>
-  <rect x="52.6" y="60.6" width="23.9" height="4.7" rx="2.35" fill="#f2f2f0"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#1f2431" />
+  <rect x="14" y="10" width="30" height="44" rx="4" fill="#eef2ff" />
+  <path d="M20 22h18M20 29h18M20 36h12" stroke="#6c8cff" stroke-width="2.6" stroke-linecap="round" />
+  <path d="M42 20l8 8-16 16-7 1.5 1.5-7z" fill="#6c8cff" stroke="#1f2431" stroke-width="2" stroke-linejoin="round" />
 </svg>
