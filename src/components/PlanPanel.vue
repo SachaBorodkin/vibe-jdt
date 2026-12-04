@@ -9,18 +9,17 @@ const emit = defineEmits(['goto'])
 
 const plan = computed(() => analysis(props.source))
 
-const LABELS = { empty: 'À rédiger', short: 'Trop court', ok: 'Rédigé' }
+const LABELS = { missing: 'Absent', empty: 'À rédiger', short: 'Trop court', ok: 'Rédigé' }
 
-/** Toutes les entrées du document, dans l'ordre des titres. */
 const rows = computed(() => {
   const out = []
-  const walk = (list) => {
-    for (const node of list) {
-      out.push(node)
-      walk(node.children)
+  for (const chapter of plan.value.tree) {
+    out.push({ ...chapter, depth: 0 })
+    for (const sub of chapter.children || []) {
+      out.push({ ...sub, depth: 1 })
+      for (const leaf of sub.children || []) out.push({ ...leaf, depth: 2 })
     }
   }
-  walk(plan.value.tree)
   return out
 })
 </script>
@@ -32,7 +31,7 @@ const rows = computed(() => {
         <div>
           <h2 class="week-heading">Plan du rapport</h2>
           <p class="muted small">
-            Plan du document · {{ plan.done }} / {{ plan.total }} sections rédigées
+            Plan type ETML · {{ plan.done }} / {{ plan.total }} sections rédigées
             <template v-if="plan.issues"> · {{ plan.issues }} à compléter</template>
           </p>
         </div>
@@ -54,17 +53,16 @@ const rows = computed(() => {
       </div>
     </div>
 
-    <p v-if="!rows.length" class="muted">
-      Aucun titre pour l'instant : écris des titres Markdown (<code>#</code>, <code>##</code>,
-      <code>###</code>) et le plan se met à jour au fil de la rédaction.
+    <p v-if="!plan.words" class="muted">
+      Le document est vide : insère le plan type ETML depuis la barre latérale, puis rédige chaque section.
     </p>
 
     <div class="plan-list">
       <button
         v-for="row in rows"
-        :key="row.id"
+        :key="row.n"
         class="plan-item"
-        :class="[row.status, `depth-${Math.min(row.depth, 2)}`]"
+        :class="[row.status, `depth-${row.depth}`]"
         :title="row.hint || ''"
         @click="emit('goto', row)"
       >

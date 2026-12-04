@@ -15,9 +15,8 @@ Stack : Vue 3 (`<script setup>`) + Vite + Supabase (auth, base de données avec 
   y compris 1.5.1 à 1.5.7) et les rappels de contenu de chaque section.
 - **Aperçu en direct** (côte à côte ou plein écran), page de garde générée depuis les métadonnées
   (titre, auteur, classe, lieu, durée, période, chef de projet, mandant, image), sommaire cliquable.
-- **Plan du document** : construit à partir des titres Markdown (`#`, `##`, `###`) du rapport, avec
-  nombre de mots par section (sous-sections comprises), progression et temps de lecture. Le plan type
-  ETML reste disponible comme squelette de départ, mais la vérification suit le document.
+- **Contrôle du plan** : sections absentes / à rédiger / trop courtes / rédigées, nombre de mots par
+  section, progression, temps de lecture.
 - **Enregistrement automatique** dans Supabase, avec état visible (`Enregistré à 14:32`).
 - **Versions** : instantanés manuels du Markdown, restauration et suppression.
 - **Import / export** : téléchargement du `.md` (page de garde en en-tête `---`), import d'un `.md`

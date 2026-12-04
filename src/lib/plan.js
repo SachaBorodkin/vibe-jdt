@@ -241,9 +241,7 @@ function headings(lines) {
 }
 
 /**
- * Plan du rapport, construit à partir des titres du document (et non d'un plan type) :
- * chaque titre devient une entrée, à la profondeur de son niveau Markdown.
- * Un chapitre compte aussi le texte de ses sous-sections.
+ * État de rédaction du rapport.
  * @returns {{
  *   tree: object[], sections: object[], done: number, total: number,
  *   words: number, chars: number, minutes: number, progress: number, issues: number
@@ -253,54 +251,48 @@ export function analysis(src) {
   const text = String(src || '')
   const lines = text.replace(/\r\n?/g, '\n').split('\n')
   const found = headings(lines)
+  const byNumber = new Map()
+  for (const h of found) {
+    const num = h.text.match(/^(\d+(?:\.\d+)*)[\s.)]/)
+    if (num) byNumber.set(num[1], h)
+  }
 
-  // Texte propre à chaque titre : la prose située entre ce titre et le suivant.
-  const nodes = found.map((h, i) => {
-    const end = i + 1 < found.length ? found[i + 1].index : lines.length
-    const body = lines.slice(h.index + 1, end).join('\n')
-    const num = h.text.match(/^(\d+(?:\.\d+)*)[\s.)]\s*/)
-    return {
-      id: `${i}-${h.text}`,
-      n: num ? num[1] : '',
-      title: num ? h.text.slice(num[0].length).trim() : h.text,
-      level: h.level,
-      depth: 0,
-      hint: '',
-      index: h.index,
-      words: countWords(body),
-      ownWords: countWords(body),
-      status: 'empty',
-      children: [],
+  const measure = (section) => {
+    const h = byNumber.get(section.n)
+    if (!h) return { ...section, status: 'missing', words: 0 }
+    let end = lines.length
+    for (const other of found) {
+      if (other.index > h.index && other.level <= h.level) {
+        end = other.index
+        break
+      }
     }
+    // Les sous-titres ne comptent pas comme du texte rédigé : on ne garde que la prose.
+    const body = lines
+      .slice(h.index + 1, end)
+      .join('\n')
+      .replace(/^\s*#{1,6}\s+.*$/gm, ' ')
+    const words = countWords(body)
+    return { ...section, status: words === 0 ? 'empty' : words < 12 ? 'short' : 'ok', words }
+  }
+
+  const tree = SECTIONS.map((ch) => {
+    const node = measure({ n: ch.n, title: ch.title, hint: ch.hint || '', level: 1 })
+    const children = (ch.children || []).map((sub) => {
+      const node = measure({ n: sub.n, title: sub.title, hint: sub.hint || '', level: sub.n.split('.').length })
+      const grandchildren = (sub.children || []).map((leaf) =>
+        measure({ n: leaf.n, title: leaf.title, hint: leaf.hint || '', level: leaf.n.split('.').length }),
+      )
+      return { ...node, children: grandchildren }
+    })
+    return { ...node, children }
   })
-
-  const tree = []
-  const stack = []
-  for (const node of nodes) {
-    while (stack.length && stack[stack.length - 1].level >= node.level) stack.pop()
-    const parent = stack[stack.length - 1]
-    if (parent) {
-      node.depth = parent.depth + 1
-      parent.children.push(node)
-    } else {
-      tree.push(node)
-    }
-    stack.push(node)
-  }
-
-  // Un chapitre est « rédigé » dès que son texte ou celui de ses sous-sections l'est.
-  const measure = (node) => {
-    node.words = node.ownWords + node.children.reduce((sum, child) => sum + measure(child), 0)
-    node.status = node.words === 0 ? 'empty' : node.words < 12 ? 'short' : 'ok'
-    return node.words
-  }
-  tree.forEach(measure)
 
   const sections = []
   const walk = (list) => {
     for (const s of list) {
       sections.push(s)
-      walk(s.children)
+      if (s.children?.length) walk(s.children)
     }
   }
   walk(tree)
