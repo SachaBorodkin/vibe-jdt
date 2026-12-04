@@ -42,8 +42,9 @@ Puis, dans **Supabase → SQL Editor**, exécute [`supabase/schema.sql`](supabas
 Les tables `rapports` et `rapport_versions` peuvent cohabiter avec celles du journal de travail :
 les comptes utilisateurs sont les mêmes.
 
-> L'application vérifie que l'URL correspond au projet inscrit dans la clé anon et le signale dans
-> l'interface si ce n'est pas le cas (une URL recopiée à la main est vite erronée).
+> L'URL configurée identifie le projet Supabase : l'application l'utilise telle quelle et ne la
+> remplace jamais. Si la clé anon vient d'un autre projet que l'URL, elle le signale dans
+> l'interface : recopie l'URL et la clé anon de la même page **Settings → API**.
 
 ## Format du fichier Markdown
 
