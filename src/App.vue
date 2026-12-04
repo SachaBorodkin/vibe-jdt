@@ -20,6 +20,9 @@ import ToastHost from './components/ToastHost.vue'
 import { auditWeeks, countIssues } from './lib/checks'
 import { flashDay, flashEntry } from './lib/highlight'
 import { useToast } from './composables/useToast'
+import SharePanel from './components/SharePanel.vue'
+import PublicJournal from './components/PublicJournal.vue'
+import { shareTokenFromLocation } from './lib/share'
 
 const j = useJournal()
 const session = ref(null)
@@ -37,6 +40,9 @@ const view = ref('week')
 const modal = ref('')
 const { notify } = useToast()
 const year = new Date().getFullYear()
+
+/* Lien public (#/p/<jeton>) : la page est en lecture seule, sans compte. */
+const shareToken = ref(shareTokenFromLocation())
 
 onMounted(async () => {
   if (!configured) {
@@ -212,7 +218,9 @@ const signOut = () => supabase.auth.signOut()
 </script>
 
 <template>
-  <div v-if="!ready" class="center-msg">Chargement…</div>
+  <PublicJournal v-if="shareToken" :token="shareToken" />
+
+  <div v-else-if="!ready" class="center-msg">Chargement…</div>
 
   <div v-else-if="!configured" class="auth-wrap">
     <div class="card auth">
@@ -298,6 +306,7 @@ JDT_SUPABASE_ANON_KEY=…</pre>
             <span v-if="blocking" class="badge">{{ blocking }}</span>
           </button>
           <button class="ghost" @click="modal = 'holidays'">Jours fériés</button>
+          <button class="ghost" @click="modal = 'share'">Partager (lien public)</button>
           <button v-if="githubReady" class="ghost" :disabled="!selectedWeek" @click="modal = 'import'">
             Importer les commits
           </button>
@@ -347,6 +356,7 @@ JDT_SUPABASE_ANON_KEY=…</pre>
     <HolidaysPanel v-if="modal === 'holidays'" @close="modal = ''" />
     <SearchPanel v-if="modal === 'search'" @close="modal = ''" @goto="goto" />
     <CommitImport v-if="modal === 'import' && selectedWeek" :week="selectedWeek" @close="modal = ''" @done="onImported" />
+    <SharePanel v-if="modal === 'share' && j.project.value" :project="j.project.value" @close="modal = ''" />
     <ToastHost />
   </div>
 </template>

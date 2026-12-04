@@ -378,3 +378,24 @@ tr.flash > td { animation: flashrow 1.9s ease-out; }
 /* Pied de page : copyright et contact pour les bugs */
 .site-foot { margin-top: 30px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .site-foot a { color: var(--accent); }
+
+/* ---------- Partage public (lecture seule) ---------- */
+.public-wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.public-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-bottom: 1px solid var(--grid);
+  padding-bottom: 14px;
+}
+.public-head h1 { font-size: 28px; margin: 0; }
+.task-text { white-space: pre-wrap; }
+.c-comment { white-space: pre-wrap; }
+.c-desc { white-space: pre-wrap; }

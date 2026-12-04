@@ -10,6 +10,7 @@ App Vue 3 + Vite + Supabase pour tenir un journal de travail organisé par semai
    - Si tu veux committer le journal sur GitHub, exécute aussi `supabase/migration_github.sql` (colonnes `github_repo` / `github_branch` et table `github_tokens`).
    - Si ta base existe déjà, exécute aussi `supabase/migration_entry_kind.sql` (colonne « Type » des tâches).
    - Pour les jours fériés et la période du projet, exécute aussi `supabase/migration_holidays.sql` (colonnes `start_date` / `end_date` et table `holidays`).
+   - Pour partager le journal avec un professeur (lien public en lecture seule), exécute aussi `supabase/migration_share.sql` (table `journal_shares` et fonction `public_journal`).
 3. Dans **Authentication > Providers**, laisse Email activé (désactive « Confirm email » si tu veux te connecter directement après inscription).
 4. Copie `.env.example` en `.env` et renseigne l'URL et la clé `anon` (Project Settings > API).
 5. Lance :
@@ -73,6 +74,16 @@ docs(doc): Rédaction du JDT (fichier généré à partir de https://vibe-jdt.ve
 Le dépôt et la branche sont enregistrés sur le projet ; le jeton est enregistré **une seule fois par compte** (table `github_tokens`, une ligne par utilisateur, protégée par Row Level Security) et réutilisé pour tous les projets. Il est aussi copié dans le navigateur (`localStorage`, clé `jdt:githubToken`) pour fonctionner même sans la migration.
 
 > Le jeton est stocké en clair dans la base : utilise un jeton *fine-grained* limité à ce seul dépôt, avec la seule permission **Contents : Read and write** et une date d'expiration. Toute personne qui obtient ta session (ou un script injecté dans la page) peut le lire.
+
+## Partager le journal (lien public)
+
+Le bouton **Partager (lien public)**, dans la barre latérale, crée un lien
+`https://…/#/p/<jeton>` qui ouvre le journal **sans compte**, en lecture seule : semaines, tâches,
+commentaires, événements et totaux du projet. **Révoquer le lien** coupe l'accès immédiatement.
+
+Le jeton est aléatoire (32 caractères hexadécimaux) et la lecture passe par la fonction
+`public_journal(token)` (`security definer`) : elle ne renvoie que le projet correspondant au jeton,
+les tables restent protégées par Row Level Security et la clé anon ne donne accès à aucun journal.
 
 ## Variables d'environnement / Vercel
 
