@@ -304,8 +304,13 @@ function gotoSection(section) {
   const rapport = current.value
   if (!rapport) return
   const lines = rapport.content.split('\n')
-  const re = new RegExp(`^\\s*#{1,6}\\s*${section.n.replace(/\./g, '\\.')}(?![\\d.])`)
-  const index = lines.findIndex((line) => re.test(line))
+  // Le plan vient du document : on retrouve le titre exact, numéro compris.
+  const wanted = `${section.n ? section.n + ' ' : ''}${section.title}`.trim()
+  const clean = (s) => s.replace(/[*_`~]/g, '').trim()
+  const index = lines.findIndex((line) => {
+    const m = line.match(/^\s*#{1,6}\s+(.+?)\s*#*\s*$/)
+    return Boolean(m) && clean(m[1]) === wanted
+  })
   view.value = 'edit'
   nextTick(() => {
     const el = editor.value
@@ -419,7 +424,7 @@ VITE_SUPABASE_ANON_KEY=…</pre>
 
       <div v-if="current" class="doc-actions">
         <div class="stat">
-          <span>Plan type ETML</span>
+          <span>Plan du rapport</span>
           <strong>{{ plan.progress }} %</strong>
         </div>
         <button @click="exportMd"><Icon name="download" size="15" /> Exporter le .md</button>
