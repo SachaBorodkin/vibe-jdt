@@ -1,4 +1,4 @@
-import { supabase } from '../supabaseClient'
+import { configured, supabase } from '../supabaseClient'
 
 const TABLE = 'journal_shares'
 const TOKEN_RE = /^#\/p\/([a-f0-9]{16,64})$/i
@@ -72,6 +72,11 @@ export async function revokeShare(token) {
 
 /** Journal public (lecture seule) : { project, weeks, entries, events, holidays }. */
 export async function loadPublicJournal(token) {
+  if (!configured) {
+    throw new Error(
+      'Configuration Supabase manquante : renseigne JDT_SUPABASE_URL et JDT_SUPABASE_ANON_KEY, puis redeploie.',
+    )
+  }
   const { data, error } = await supabase.rpc('public_journal', { p_token: token })
   if (error) throw wrap(error)
   return data || { project: null, weeks: [], entries: [], events: [], holidays: [] }
